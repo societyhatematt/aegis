@@ -1,14 +1,14 @@
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { extname, join } from 'node:path';
-import { freshState, healthFactor, applyRescue, evaluateRescue, CRASH_PRICE, round2 } from './lib/engine.mjs';
+import { freshState, healthFactor, applyRescue, evaluateRescue, CRASH_PRICE, TRIGGER_HF, TARGET_HF, round2 } from './lib/engine.mjs';
 
 let state = freshState();
-let log = [{ t: Date.now(), msg: 'keeper watching · HF ' + healthFactor(state).toFixed(2) + ' · trigger 1.20 · cap 100 USDC' }];
+let log = [{ t: Date.now(), msg: 'simulation ready · HF ' + healthFactor(state).toFixed(2) + ' · trigger 1.20 · target 1.38 · cap 100 USDC' }];
 const push = (msg) => { log.push({ t: Date.now(), msg }); log = log.slice(-40); };
 
 function view() {
-  return { ...state, hf: round2(healthFactor(state)), log,
+  return { simulation: true, live: false, triggerHf: TRIGGER_HF, targetHf: TARGET_HF, capLeft: round2(state.cap-state.spent), ...state, hf: round2(healthFactor(state)), log,
     verdict: evaluateRescue(state).ok ? 'rescue ready' : evaluateRescue(state).reason };
 }
 
@@ -20,17 +20,17 @@ createServer(async (req, res) => {
   if (url.pathname === '/api/state') return json(view());
   if (url.pathname === '/api/crash' && req.method === 'POST') {
     state = { ...state, price: CRASH_PRICE, crashed: true };
-    push(`⚠ XLM crashed $0.40 → $${CRASH_PRICE} · HF ${healthFactor(state).toFixed(2)} · liquidation at 1.00`);
+    push(`⚠ simulated crash · XLM $0.40 → $${CRASH_PRICE} (−22.5%) · HF ${healthFactor(state).toFixed(2)} · trigger 1.20 crossed · liquidation at 1.00`);
     return json(view());
   }
   if (url.pathname === '/api/rescue' && req.method === 'POST') {
     const r = applyRescue(state);
-    if (r.ok) { state = r.state; push(`✓ Aegis fired · repaid ${r.amount} USDC from capped reserve · HF ${r.hfBefore.toFixed(2)} → ${r.hfAfter.toFixed(2)}`); }
-    else push(`✕ rescue refused · ${r.reason}`);
+    if (r.ok) { state = r.state; push(`✓ simulated rescue · repaid ${r.amount} USDC from capped reserve · HF ${r.hfBefore.toFixed(2)} → ${r.hfAfter.toFixed(2)}`); }
+    else push(`✕ simulated rescue refused · ${r.reason}`);
     return json({ ...view(), result: { ok: r.ok, amount: r.amount || 0, reason: r.reason || null } });
   }
   if (url.pathname === '/api/reset' && req.method === 'POST') {
-    state = freshState(); log = []; push('position reset · 1,200 XLM collateral · 270 USDC debt · reserve 100 · cap 100');
+    state = freshState(); log = []; push('simulation reset · example position · 1,200 XLM collateral · 270 USDC debt · reserve 100 · cap 100');
     return json(view());
   }
   if (url.pathname === '/api/health') return json({ ok: true });

@@ -10,16 +10,16 @@ Live: https://aegis-production-1ca989a9.up.railway.app
 
 ## Look
 
-Cream editorial finance, near-black serif, violet rescue accent, ribbon mark. Dashboard opens mid-crisis: health factor, liquidation line, capped reserve, rescue receipt.
+Cream editorial finance, near-black serif, violet rescue accent, ribbon mark. Dashboard separates an interactive simulation from executed testnet proof: health factor, liquidation line, trigger, target, capped reserve, rescue receipt.
 
 ## Try it as a judge
 
 1. Open live demo.
-2. Run crash simulation: HF 1.42 to 1.10.
-3. Watch keeper rescue to HF 1.38.
+2. Run the labelled simulation: crash XLM −22.5%, HF 1.42 to 1.10, crossing the 1.20 trigger.
+3. Click keeper rescue in the simulation: repay 54.35 USDC toward target HF 1.38.
 4. Check refusal cases and rescue tx in proof table below.
 
-**HF 1.10. Liquidation at 1.00. Aegis fires.**
+**Before liquidation at 1.00, Aegis fires.**
 
 Aegis saves your Blend position before liquidation. You pre-fund a capped
 rescue reserve in an Aegis Vault; when health factor crosses your line, a
@@ -46,8 +46,9 @@ Executed on Stellar testnet against the real Blend pool, 2026-12-23:
 | Policy restored | trigger 1.20, target 1.38, cap 100, spent 43.2, reserve 56.8 | [`297a110f…`](https://stellar.expert/explorer/testnet/tx/297a110f7ea00a4c51fb347d0a29f3171e9f4a35239bfe03de5b1f77be2500a8) |
 
 The dashboard crash simulation shows the liquidation-edge case the testnet
-oracle cannot be crashed on cue for: XLM −22%, HF **1.42 → 1.10**, keeper
-repays from the capped reserve, HF **→ 1.38**. Same rules, same math
+oracle cannot be crashed on cue for: XLM −22.5%, HF **1.42 → 1.10**, crossing
+trigger **1.20**; simulated keeper repays **54.35 USDC** from the capped reserve,
+HF **→ 1.38**. Same rules, same math
 (`lib/engine.mjs` mirrors the contract; both are tested).
 
 ## The problem
