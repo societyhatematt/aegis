@@ -1,6 +1,23 @@
 <p align="center"><img src="public/logo.png" width="120" alt="Aegis ribbon logo"></p>
 
-# Aegis — automatic liquidation rescue for Blend borrowers on Stellar
+# Aegis
+
+[![Stellar testnet](https://img.shields.io/badge/Stellar-testnet-5B4BFF)](https://stellar.expert/explorer/testnet/contract/CAZML5M62KPNCDL752FST3Y33437GHLIYOXXZX4OCZH4FEHTLRQOWSLC) [![Blend](https://img.shields.io/badge/Blend-TestnetV2-14120F)](https://github.com/blend-capital) [![License: MIT](https://img.shields.io/badge/License-MIT-B7F04A)](LICENSE)
+
+**Automatic liquidation rescue for Blend borrowers on Stellar.**
+
+Live: https://aegis-production-1ca989a9.up.railway.app
+
+## Look
+
+Cream editorial finance, near-black serif, violet rescue accent, ribbon mark. Dashboard opens mid-crisis: health factor, liquidation line, capped reserve, rescue receipt.
+
+## Try it as a judge
+
+1. Open live demo.
+2. Run crash simulation: HF 1.42 to 1.10.
+3. Watch keeper rescue to HF 1.38.
+4. Check refusal cases and rescue tx in proof table below.
 
 **HF 1.10. Liquidation at 1.00. Aegis fires.**
 
