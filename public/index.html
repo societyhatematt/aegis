@@ -1,60 +1,90 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Aegis — automatic liquidation rescue for Blend borrowers</title>
-<link rel="icon" href="/logo.png">
+<title>Aegis — automatic liquidation rescue for Blend borrowers</title><link rel="icon" href="/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <style>
-:root{--cream:#FAF6EC;--ink:#14120F;--violet:#5B4BFF;--lime:#7BC950;--amber:#E8A33D;--red:#D93B2B;--line:#E4DCC8}
-*{box-sizing:border-box}body{margin:0;background:var(--cream);color:var(--ink);font-family:Inter,system-ui,sans-serif}
-header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:18px 5vw;border-bottom:1px solid var(--line)}
-.brand{display:flex;gap:12px;align-items:center;font-family:Georgia,serif;font-size:30px}
-.brand img{width:52px;height:52px;object-fit:cover;border-radius:12px}
-nav{display:flex;gap:8px;flex-wrap:wrap}nav a{color:var(--ink);text-decoration:none;border:1px solid var(--ink);border-radius:999px;padding:8px 16px;font-size:14px}
-nav a.dark{background:var(--ink);color:var(--cream)}
-main{padding:5vw;max-width:1240px;margin:auto}
-.kicker{font-family:monospace;letter-spacing:.25em;font-size:12px;color:var(--violet)}
-h1{font-family:Georgia,serif;font-weight:500;font-size:clamp(42px,7vw,88px);line-height:.98;margin:14px 0}
-h1 em{color:var(--violet)}
-.sub{font-size:19px;max-width:760px;line-height:1.55;color:#3d382e}
-.grid{display:grid;grid-template-columns:1.15fr .85fr;gap:22px;margin-top:36px}
-.panel{background:#100E0B;color:#F3EDDD;border-radius:24px;padding:28px;box-shadow:0 24px 60px rgba(20,18,15,.18);overflow:hidden}
-.label{font-family:monospace;letter-spacing:.16em;font-size:11px;color:#B9AE94;line-height:1.7}
-.badge{display:inline-block;border:1px solid var(--amber);color:var(--amber);border-radius:999px;padding:4px 10px;font-family:monospace;font-size:11px;letter-spacing:.14em;margin-bottom:12px}
-.status{display:inline-block;border-radius:999px;padding:6px 12px;font-family:monospace;font-size:12px;background:#24351c;color:#B7F04A;margin-top:10px}
+:root{--cream:#FAF6EC;--ink:#14120F;--violet:#5B4BFF;--lav:#CFC8FF;--lime:#7BC950;--amber:#E8A33D;--red:#D93B2B;--line:#E4DCC8;--mut:#6b6455}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--cream);color:var(--ink);font-family:"Plus Jakarta Sans",system-ui,sans-serif;overflow-x:hidden}
+a{color:var(--violet)}button{font-family:inherit}
+header{position:sticky;top:14px;z-index:50;display:flex;justify-content:space-between;align-items:center;padding:0 4vw;pointer-events:none}
+header>*{pointer-events:auto}.brand{display:flex;gap:10px;align-items:center;font-weight:800;font-size:22px;background:rgba(250,246,236,.9);backdrop-filter:blur(10px);padding:8px 14px 8px 8px;border-radius:999px;border:1px solid var(--line)}
+.brand img{width:36px;height:36px;object-fit:cover;border-radius:50%}
+nav{display:flex;gap:4px;background:var(--ink);border-radius:999px;padding:5px;box-shadow:0 12px 30px rgba(20,18,15,.22)}
+nav a{color:#F3EDDD;text-decoration:none;padding:9px 18px;border-radius:999px;font-size:14px;font-weight:600}
+nav a:hover{background:#2A261E}.gh{background:var(--ink);color:var(--cream);text-decoration:none;padding:13px 20px;border-radius:999px;font-weight:700;font-size:14px}
+.hero{text-align:center;padding:70px 5vw 30px;max-width:1100px;margin:auto}
+.kicker{font-family:"JetBrains Mono",monospace;letter-spacing:.28em;font-size:12px;color:var(--violet);font-weight:600}
+h1{font-size:clamp(46px,8vw,96px);line-height:.98;letter-spacing:-.035em;margin:18px 0;font-weight:800}
+h1 em{font-style:normal;background:linear-gradient(92deg,var(--violet),#9B7BFF 55%,var(--amber));-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{font-size:19px;line-height:1.6;color:#3d382e;max-width:760px;margin:auto}
+.cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:28px}
+.cta a{text-decoration:none;padding:15px 26px;border-radius:999px;font-weight:700}
+.cta .dark{background:var(--ink);color:var(--cream)}.cta .light{border:1px solid var(--ink);color:var(--ink)}
+.frame{max-width:1180px;margin:44px auto 0;padding:10px;border-radius:30px;background:linear-gradient(135deg,var(--violet),var(--lav) 45%,var(--amber));box-shadow:0 34px 80px rgba(91,75,255,.25);transform:perspective(1200px) rotateX(4deg) scale(.985);transition:transform .8s cubic-bezier(.16,1,.3,1)}
+.frame:hover{transform:none}
+.console{background:#100E0B;color:#F3EDDD;border-radius:22px;padding:30px;text-align:left}
+.badge{display:inline-block;border:1px solid var(--amber);color:var(--amber);border-radius:999px;padding:5px 12px;font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.14em}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:22px 0}
+.step{border:1px solid #332E24;border-radius:16px;padding:14px;color:#B9AE94;font-size:14px;line-height:1.45;transition:.3s}
+.step b{display:block;color:#F3EDDD;font-size:15px;margin-bottom:4px}.step.active{border-color:var(--violet);background:#1D183F;color:#CFC8FF}.step.done{border-color:var(--lime);color:#B7F04A}
+.grid{display:grid;grid-template-columns:1.15fr .85fr;gap:26px}
+.label{font-family:"JetBrains Mono",monospace;letter-spacing:.14em;font-size:11px;color:#B9AE94;line-height:1.8}
+.hf{font-size:clamp(76px,11vw,118px);font-weight:800;letter-spacing:-.04em;line-height:1;margin:10px 0}
+.hf small{font-size:20px;color:#B9AE94;letter-spacing:0}
+.status{display:inline-block;border-radius:999px;padding:7px 14px;font-family:"JetBrains Mono",monospace;font-size:12px;background:#24351c;color:#B7F04A}
 .status.danger{background:#3d1712;color:#FF9B8A}.status.done{background:#25205c;color:#CFC8FF}
-.hf{font-family:Georgia,serif;font-size:clamp(72px,12vw,110px);line-height:1;margin:8px 0}
-.hf small{font-size:24px;color:#B9AE94}
-.bar{height:12px;background:#2A261E;border-radius:99px;position:relative;margin:22px 0 42px}
-.fill{height:100%;border-radius:99px;background:var(--lime);transition:width .8s cubic-bezier(.16,1,.3,1),background .4s}
+.bar{height:12px;background:#2A261E;border-radius:99px;position:relative;margin:24px 0 46px}
+.fill{height:100%;border-radius:99px;background:var(--lime);transition:width .9s cubic-bezier(.16,1,.3,1),background .4s}
 .tick{position:absolute;top:-4px;width:2px;height:20px;background:var(--red)}
-.tick span{position:absolute;top:24px;left:50%;transform:translateX(-50%);font-size:11px;font-family:monospace;white-space:nowrap;text-align:center;line-height:1.35}
+.tick span{position:absolute;top:24px;left:50%;transform:translateX(-50%);font-size:11px;font-family:"JetBrains Mono",monospace;white-space:nowrap;text-align:center;line-height:1.35}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
-.stat{border-top:1px solid #332E24;padding-top:12px;min-width:0}.stat b{font-size:22px;display:block;overflow-wrap:anywhere}.stat span{color:#B9AE94;font-size:13px}
-.btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:24px}
-button{border-radius:999px;padding:13px 22px;font-size:15px;cursor:pointer;border:1px solid #F3EDDD;background:transparent;color:#F3EDDD}
-button.primary{background:var(--violet);border-color:var(--violet);color:white}
-button.danger{background:var(--red);border-color:var(--red);color:white}
-button:disabled{opacity:.45;cursor:not-allowed}
+.stat{border-top:1px solid #332E24;padding-top:12px}.stat b{font-size:21px;display:block}.stat span{color:#B9AE94;font-size:13px}
+.btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:26px}
+.btns button{border-radius:999px;padding:16px 24px;font-size:16px;font-weight:700;cursor:pointer;border:1px solid #F3EDDD;background:transparent;color:#F3EDDD;transition:.2s;touch-action:manipulation}
+.btns button:hover:not(:disabled){transform:translateY(-2px)}
+.btns button.primary{background:var(--violet);border-color:var(--violet);color:#fff}
+.btns button.danger{background:var(--red);border-color:var(--red);color:#fff}
+.btns button:disabled{opacity:.35;cursor:not-allowed}
 .note{color:#B9AE94;font-size:13px;line-height:1.6}
-.card{border:1px solid var(--line);border-radius:24px;padding:28px;background:#FFFDF6;overflow:hidden}
-.card h2{font-family:Georgia,serif;font-weight:500;margin-top:0}
-.log{font-family:monospace;font-size:13px;line-height:1.8;min-height:150px;overflow-wrap:anywhere}
-.cannot li{margin:10px 0}
-.tablewrap{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:14px;min-width:560px}td,th{padding:10px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
-a{color:var(--violet)}footer{padding:30px 5vw;border-top:1px solid var(--line);font-size:13px;color:#6b6455;line-height:1.6}
-@media(max-width:850px){.grid{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}main{padding:28px 18px}.panel,.card{padding:22px}.sub{font-size:17px}button{flex:1 1 100%}}
+.term{background:#171410;border:1px solid #332E24;border-radius:18px;padding:18px;min-height:100%}
+.term h3{margin:0 0 14px;font-family:"JetBrains Mono",monospace;font-size:12px;letter-spacing:.18em;color:#B9AE94}
+.log{font-family:"JetBrains Mono",monospace;font-size:13px;line-height:1.9;overflow-wrap:anywhere}
+.log div{animation:rise .45s cubic-bezier(.16,1,.3,1)}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.statement{max-width:980px;margin:auto;padding:110px 5vw;text-align:center;font-size:clamp(30px,4.6vw,54px);font-weight:800;letter-spacing:-.03em;line-height:1.18}
+.statement span{opacity:.32;transition:opacity .4s}.statement span.lit{opacity:1}.statement em{font-style:normal;color:var(--violet)}
+section.block{max-width:1180px;margin:auto;padding:30px 5vw 70px}
+.card{border:1px solid var(--line);border-radius:26px;padding:32px;background:#FFFDF6}
+.card h2{font-size:clamp(28px,4vw,42px);letter-spacing:-.03em;margin:0 0 14px}
+.cannot{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:22px}
+.cannot div{border:1px solid var(--line);border-radius:18px;padding:18px;line-height:1.5;background:var(--cream)}
+.cannot b{color:var(--red)}
+.tablewrap{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:14px;min-width:600px}td,th{padding:12px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+footer{padding:34px 5vw;border-top:1px solid var(--line);font-size:13px;color:var(--mut);line-height:1.6;text-align:center}
+.rv{opacity:0;transform:translateY(18px);transition:.8s cubic-bezier(.16,1,.3,1)}.rv.in{opacity:1;transform:none}
+@media(max-width:850px){.hf{font-size:72px}.hf small{font-size:16px;white-space:nowrap}nav{display:none}.hero{padding-top:44px}.grid{grid-template-columns:1fr}.steps{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}.cannot{grid-template-columns:1fr}.console{padding:22px}.btns button{flex:1 1 100%;padding:18px}.frame{margin:34px 14px 0}.card{padding:24px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style></head><body>
 <header><div class="brand"><img src="/logo.png" alt="Aegis ribbon logo">Aegis</div>
-<nav><a href="#simulation">Simulation</a><a href="#proof">Real proof</a><a class="dark" href="https://github.com/societyhatematt/aegis">GitHub</a></nav></header>
-<main>
+<nav><a href="#demo">Demo</a><a href="#proof">Real proof</a><a href="#cannot">Safety</a></nav>
+<a class="gh" href="https://github.com/societyhatematt/aegis">GitHub</a></header>
+
+<div class="hero">
 <div class="kicker">STELLAR · BLEND · LIQUIDATION RESCUE</div>
 <h1>Before liquidation<br>at 1.00, <em>Aegis fires.</em></h1>
 <p class="sub">Automatic liquidation rescue for Blend borrowers on Stellar. Pre-fund a capped reserve; when health factor crosses your trigger, Aegis repays toward your target — and it <b>cannot borrow, withdraw, or spend past your cap</b>.</p>
+<div class="cta"><a class="dark" href="#demo">Test the demo ↓</a><a class="light" href="#proof">See real testnet proof</a></div>
 
-<div class="grid" id="simulation">
-<section class="panel" aria-label="Interactive simulation, not a live position">
-<div class="badge">SIMULATION · NOT LIVE · NO FUNDS MOVE</div>
+<div class="frame" id="demo"><section class="console" aria-label="Interactive simulation, not a live position">
+<span class="badge">SIMULATION · NOT LIVE · NO FUNDS MOVE</span>
+<div class="steps">
+<div class="step active" id="step1"><b>1 · Crash</b>Drop simulated XLM −22.5%. HF falls below trigger.</div>
+<div class="step" id="step2"><b>2 · Rescue</b>Keeper calls rescue(). Vault repays from capped reserve.</div>
+<div class="step" id="step3"><b>3 · Reset</b>Run it again. Healthy rescue refuses.</div>
+</div>
+<div class="grid"><div>
 <div class="label">EXAMPLE POSITION · 1,200 XLM COLLATERAL · 270 USDC DEBT<br>POLICY · TRIGGER HF ≤ 1.20 · TARGET HF 1.38 · CAP 100 USDC · COOLDOWN 60S</div>
 <div class="hf"><span id="hf">1.42</span><small> health factor</small></div>
-<div class="status" id="status">HEALTHY · HF 1.42 &gt; TRIGGER 1.20 · RESCUE WOULD REFUSE</div>
+<div class="status" id="status">HEALTHY · RESCUE WOULD REFUSE</div>
 <div class="bar" aria-hidden="true"><div class="fill" id="fill"></div>
 <div class="tick" style="left:25%"><span style="color:#E88">1.00<br>liquidation</span></div>
 <div class="tick" style="left:50%;background:var(--amber)"><span style="color:var(--amber)">1.20<br>trigger</span></div>
@@ -68,87 +98,113 @@ a{color:var(--violet)}footer{padding:30px 5vw;border-top:1px solid var(--line);f
 <div class="stat"><span>Rescued so far</span><b id="spent">0.00 USDC</b></div>
 </div>
 <div class="btns">
-<button class="danger" id="crash">1 · Simulate XLM crash −22.5%</button>
-<button class="primary" id="rescue">2 · Keeper: rescue()</button>
-<button id="reset">Reset simulation</button>
+<button type="button" class="danger" id="crash">1 · Simulate crash −22.5%</button>
+<button type="button" class="primary" id="rescue">2 · Keeper: rescue()</button>
+<button type="button" id="reset">3 · Reset</button>
 </div>
-<p class="note">Your clicks run locally in this browser tab only. They do not call Blend, a keeper, or the vault. The maths mirrors the vault rules; the real testnet execution is separate below.</p>
-</section>
-<section class="card"><h2>Simulation log</h2><div class="log" id="log"></div>
-<h2 style="margin-top:26px">Aegis cannot…</h2>
-<ul class="cannot">
-<li>borrow against your collateral</li>
-<li>withdraw collateral or reserve through the keeper path</li>
-<li>spend past your cap, or past the reserve</li>
-<li>rescue a healthy position, or twice inside cooldown</li>
-</ul></section>
+<p class="note">Tap in order: Crash, then Rescue, then Reset. Clicks run locally in this tab only — no Blend, keeper, or vault call. Maths mirrors the vault rules; real testnet execution is below.</p>
+</div>
+<div class="term"><h3>SIMULATION LOG</h3><div class="log" id="log" aria-live="polite"></div></div>
+</div></section></div>
 </div>
 
-<section class="card" id="proof" style="margin-top:22px"><h2>Real proof — Stellar testnet, already executed</h2>
-<p>This is not the simulation above. On 2026-12-23 Aegis opened a vault-owned Blend position and executed a capped rescue. Because the shared testnet oracle cannot be crashed on cue, the borrower temporarily set a conservative trigger of 1.75 and target of 2.00; afterwards the default policy was restored to trigger 1.20 and target 1.38.</p>
+<div class="statement" id="statement"></div>
+
+<section class="block rv" id="cannot"><div class="card">
+<h2>Aegis cannot…</h2><p>The keeper path is deliberately narrow. The vault, not the keeper, decides.</p>
+<div class="cannot">
+<div><b>✕</b><br>borrow against your collateral</div>
+<div><b>✕</b><br>withdraw collateral or reserve through the keeper path</div>
+<div><b>✕</b><br>spend past your cap, or past the reserve</div>
+<div><b>✕</b><br>rescue a healthy position, or twice inside cooldown</div>
+</div></div></section>
+
+<section class="block rv" id="proof"><div class="card">
+<h2>Real proof — Stellar testnet, already executed</h2>
+<p>Not the simulation above. On 2026-12-23 Aegis opened a vault-owned Blend position and executed a capped rescue. Because the shared testnet oracle cannot be crashed on cue, the borrower temporarily set a conservative trigger of 1.75 and target of 2.00; afterwards the default policy was restored to trigger 1.20 and target 1.38.</p>
 <div class="tablewrap"><table>
 <tr><th>Step</th><th>Real result</th><th>Evidence</th></tr>
 <tr><td>Open position</td><td>1,200 XLM collateral · 270 BlendUSDC debt · HF 1.68</td><td><a href="https://stellar.expert/explorer/testnet/tx/e8029c88e9083d0d06e47d575171510349f85035a76ff63334fe07c1b2579837">e8029c88…</a></td></tr>
 <tr><td>Fund reserve</td><td>100 USDC · cap 100 USDC</td><td><a href="https://stellar.expert/explorer/testnet/tx/44bc81c76cb7721993e2c04583b1b08f76c6f1a1fd5dd24c1e5838e9ee89d970">44bc81c7…</a></td></tr>
-<tr><td>Healthy rescue attempt</td><td>Refused: HF 1.68 &gt; default trigger 1.20</td><td>Simulation error recorded in TRANSACTIONS.md</td></tr>
+<tr><td>Healthy rescue attempt</td><td>Refused: HF 1.68 &gt; default trigger 1.20</td><td>Simulation error in TRANSACTIONS.md</td></tr>
 <tr><td>Keeper rescue</td><td>Temporary trigger 1.75 / target 2.00 · repaid 43.20 USDC · HF 1.68 → 2.00</td><td><a href="https://stellar.expert/explorer/testnet/tx/9006c4bbcfad9a1f9702eed69d09483e6806ccd202a047b48eb1dbc504d1eb0c">9006c4bb…</a></td></tr>
 <tr><td>Policy restored</td><td>Trigger 1.20 · target 1.38 · cap left 56.80 · reserve 56.80 · debt 226.80</td><td><a href="https://stellar.expert/explorer/testnet/tx/297a110f7ea00a4c51fb347d0a29f3171e9f4a35239bfe03de5b1f77be2500a8">297a110f…</a></td></tr>
 <tr><td>Blend pool</td><td>TestnetV2 pool used for the position</td><td><a href="https://stellar.expert/explorer/testnet/contract/CCEBVDYM32YNYCVNRXQKDFFPISJJCV557CDZEIRBEE4NCV4KHPQ44HGF">CCEBVDYM…HGF</a></td></tr>
-<tr><td>Aegis Vault</td><td>Soroban vault contract</td><td id="vault-cell"><a href="https://stellar.expert/explorer/testnet/contract/CAZML5M62KPNCDL752FST3Y33437GHLIYOXXZX4OCZH4FEHTLRQOWSLC">CAZML5M6…SLC</a></td></tr>
+<tr><td>Aegis Vault</td><td>Soroban vault contract</td><td><a href="https://stellar.expert/explorer/testnet/contract/CAZML5M62KPNCDL752FST3Y33437GHLIYOXXZX4OCZH4FEHTLRQOWSLC">CAZML5M6…SLC</a></td></tr>
 </table></div>
 <p>Full hashes, refusal tests and honest limits: <a href="https://github.com/societyhatematt/aegis/blob/main/TRANSACTIONS.md">TRANSACTIONS.md</a></p>
-</section>
-</main>
-<footer>Aegis · Stellar Hacks: Full Orbit · Testnet only, unaudited, no real funds. Simulation and executed testnet proof are labelled separately. Vault custody tradeoff and oracle limits are stated plainly in the README.</footer>
+</div></section>
+<footer>Aegis · Stellar Hacks: Full Orbit · Testnet only, unaudited, no real funds. Simulation and executed testnet proof are labelled separately.</footer>
 <script>
-const $=id=>document.getElementById(id);
-const TRIGGER=1.20,TARGET=1.38,LIQ=0.80,CRASH_PRICE=0.31;
-let s,logs;
-const hf=()=>s.collateral*s.price*LIQ/s.debt;
-const fmt=n=>n.toFixed(2);
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id)};
+var TRIGGER=1.20,TARGET=1.38,LIQ=0.80,CRASH_PRICE=0.31;
+var s,logs,shownHf=1.42,anim=null;
+function hf(){return s.collateral*s.price*LIQ/s.debt}
+function fmt(n){return n.toFixed(2)}
+function renderLog(){$("log").innerHTML=logs.map(function(m){return "<div>"+m+"</div>"}).join("")}
 function log(m){logs.push(m);renderLog()}
-function renderLog(){$('log').innerHTML=logs.map(m=>'<div>'+m+'</div>').join('')}
+function animateHf(to){
+ if(anim)cancelAnimationFrame(anim);
+ var from=shownHf,start=performance.now();
+ function tick(t){var p=Math.min(1,(t-start)/750);var e=1-Math.pow(1-p,3);shownHf=from+(to-from)*e;$("hf").textContent=fmt(shownHf);if(p<1)anim=requestAnimationFrame(tick)}
+ anim=requestAnimationFrame(tick);
+}
 function render(){
- const h=hf();
- $('hf').textContent=fmt(h);
- $('fill').style.width=Math.max(0,Math.min(100,(h-0.8)/0.8*100))+'%';
- $('fill').style.background=h<=TRIGGER?'#D93B2B':h<TARGET?'#E8A33D':'#7BC950';
- $('price').textContent='$'+fmt(s.price);
- $('debt').textContent=fmt(s.debt)+' USDC';
- $('reserve').textContent=fmt(s.reserve)+' USDC';
- $('capleft').textContent=fmt(s.cap-s.spent)+' USDC';
- $('spent').textContent=fmt(s.spent)+' USDC';
- const st=$('status');
- if(s.rescued){st.className='status done';st.textContent='RESCUED IN SIMULATION · HF '+fmt(h)+' · TARGET 1.38 REACHED'}
- else if(h<=TRIGGER){st.className='status danger';st.textContent='TRIGGER CROSSED · HF '+fmt(h)+' ≤ 1.20 · ABOVE LIQUIDATION 1.00'}
- else{st.className='status';st.textContent='HEALTHY · HF '+fmt(h)+' > TRIGGER 1.20 · RESCUE WOULD REFUSE'}
- $('crash').disabled=s.crashed;
- $('rescue').disabled=s.rescued;
+ var h=hf();animateHf(h);
+ $("fill").style.width=Math.max(0,Math.min(100,(h-0.8)/0.8*100))+"%";
+ $("fill").style.background=h<=TRIGGER?"#D93B2B":h<TARGET?"#E8A33D":"#7BC950";
+ $("price").textContent="$"+fmt(s.price);
+ $("debt").textContent=fmt(s.debt)+" USDC";
+ $("reserve").textContent=fmt(s.reserve)+" USDC";
+ $("capleft").textContent=fmt(s.cap-s.spent)+" USDC";
+ $("spent").textContent=fmt(s.spent)+" USDC";
+ var st=$("status");
+ if(s.rescued){st.className="status done";st.textContent="RESCUED · HF "+fmt(h)+" · TARGET 1.38 REACHED"}
+ else if(h<=TRIGGER){st.className="status danger";st.textContent="TRIGGER CROSSED · HF "+fmt(h)+" ≤ 1.20 · LIQUIDATION 1.00"}
+ else{st.className="status";st.textContent="HEALTHY · HF "+fmt(h)+" > TRIGGER 1.20 · RESCUE WOULD REFUSE"}
+ $("crash").disabled=s.crashed;
+ $("rescue").disabled=s.rescued;
+ $("step1").className="step"+(s.crashed?" done":" active");
+ $("step2").className="step"+(s.rescued?" done":s.crashed?" active":"");
+ $("step3").className="step"+(s.rescued?" active":"");
  renderLog();
 }
 function reset(){
  s={collateral:1200,price:0.40,debt:270,reserve:100,cap:100,spent:0,crashed:false,rescued:false};
- logs=['Simulation reset · example position only','HF 1.42 > trigger 1.20 · rescue would refuse'];
+ logs=["› simulation reset · example position only","› HF 1.42 > trigger 1.20 · rescue would refuse","› tap 1 · Simulate crash"];
  render();
 }
-$('crash').onclick=()=>{
+$("crash").addEventListener("click",function(){
  if(s.crashed)return;
  s.price=CRASH_PRICE;s.crashed=true;
- log('Simulated crash · XLM $0.40 → $0.31 (−22.5%)');
- log('HF 1.42 → '+fmt(hf())+' · trigger 1.20 crossed · liquidation is 1.00');
+ log("⚠ simulated crash · XLM $0.40 → $0.31 (−22.5%)");
+ log("⚠ HF 1.42 → "+fmt(hf())+" · trigger crossed · liquidation 1.00");
+ log("› now tap 2 · Keeper: rescue()");
  render();
-};
-$('rescue').onclick=()=>{
- const before=hf();
- if(before>TRIGGER){log('Rescue refused in simulation · healthy: HF '+fmt(before)+' > trigger 1.20');render();return}
- const needed=s.debt-(s.collateral*s.price*LIQ/TARGET);
- const amount=Math.min(needed,s.cap-s.spent,s.reserve);
- if(amount<=0){log('Rescue refused in simulation · cap or reserve exhausted');render();return}
+});
+$("rescue").addEventListener("click",function(){
+ var before=hf();
+ if(before>TRIGGER){log("✕ rescue refused · healthy HF "+fmt(before)+" > trigger 1.20");log("› tap 1 · Simulate crash first");render();return}
+ var needed=s.debt-(s.collateral*s.price*LIQ/TARGET);
+ var amount=Math.min(needed,s.cap-s.spent,s.reserve);
+ if(amount<=0){log("✕ rescue refused · cap or reserve exhausted");render();return}
  s.debt-=amount;s.reserve-=amount;s.spent+=amount;s.rescued=true;
- log('Keeper rescue in simulation · repaid '+fmt(amount)+' USDC from capped reserve');
- log('HF '+fmt(before)+' → '+fmt(hf())+' · reserve '+fmt(s.reserve)+' · cap left '+fmt(s.cap-s.spent));
+ log("✓ keeper rescue · repaid "+fmt(amount)+" USDC from capped reserve");
+ log("✓ HF "+fmt(before)+" → "+fmt(hf())+" · reserve "+fmt(s.reserve)+" · cap left "+fmt(s.cap-s.spent));
+ log("› tap 3 · Reset to run again");
  render();
-};
-$('reset').onclick=reset;
+});
+$("reset").addEventListener("click",reset);
 reset();
+// scroll-lit statement
+var words="Liquidator bots profit when you sleep. Aegis protects the borrower, capped, automatic, before the auction.".split(" ");
+$("statement").innerHTML=words.map(function(w){return "<span>"+w+"</span>"}).join(" ");
+var spans=$("statement").querySelectorAll("span");
+function lit(){var r=$("statement").getBoundingClientRect();var p=Math.max(0,Math.min(1,(innerHeight-r.top)/(innerHeight*0.75)));var n=Math.floor(p*spans.length);spans.forEach(function(sp,i){sp.classList.toggle("lit",i<n)})}
+addEventListener("scroll",lit,{passive:true});lit();
+var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting)e.target.classList.add("in")})},{threshold:.12});
+document.querySelectorAll(".rv").forEach(function(el){io.observe(el)});
+})();
 </script></body></html>

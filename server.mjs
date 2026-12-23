@@ -37,7 +37,7 @@ createServer(async (req, res) => {
   const path = url.pathname === '/' ? '/index.html' : url.pathname;
   try {
     const file = await readFile(join(process.cwd(), 'public', path));
-    res.writeHead(200, { 'content-type': types[extname(path)] || 'application/octet-stream' });
+    res.writeHead(200, { 'content-type': types[extname(path)] || 'application/octet-stream', 'cache-control': extname(path)==='.html' ? 'no-store' : 'public, max-age=3600' });
     res.end(file);
   } catch { res.writeHead(404); res.end('not found'); }
 }).listen(process.env.PORT || 3000, () => console.log('aegis on', process.env.PORT || 3000));
