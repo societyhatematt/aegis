@@ -167,13 +167,13 @@ tr:hover td{background:rgba(91,75,255,.05)}
 <div class="frame" id="demo"><section class="console" aria-label="Interactive simulation, not a live position">
 <span class="badge">SIMULATION · NOT LIVE · NO FUNDS MOVE</span>
 <div class="steps">
-<div class="step active" id="step1"><b>1 · Crash</b>Drop simulated XLM −22.5%. HF falls below trigger.</div>
+<div class="step active" id="step1"><b>1 · Crash</b>Drop simulated XLM −30%. HF falls below trigger.</div>
 <div class="step" id="step2"><b>2 · Rescue</b>Keeper calls rescue(). Vault repays from capped reserve.</div>
 <div class="step" id="step3"><b>3 · Reset</b>Run it again. Healthy rescue refuses.</div>
 </div>
 <div class="grid"><div>
 <div class="label">EXAMPLE POSITION · 1,200 XLM COLLATERAL · 270 USDC DEBT<br>POLICY · TRIGGER HF ≤ 1.20 · TARGET HF 1.38 · CAP 100 USDC · COOLDOWN 60S</div>
-<div class="hf"><span id="hf">1.42</span><small> health factor</small></div>
+<div class="hf"><span id="hf">1.60</span><small> health factor</small></div>
 <div class="status" id="status">HEALTHY · RESCUE WOULD REFUSE</div>
 <div class="bar" aria-hidden="true"><div class="fill" id="fill"></div>
 <div class="tick" style="left:25%"><span style="color:#E88">1.00<br>liquidation</span></div>
@@ -188,7 +188,7 @@ tr:hover td{background:rgba(91,75,255,.05)}
 <div class="stat"><span>Rescued so far</span><b id="spent">0.00 USDC</b></div>
 </div>
 <div class="btns">
-<button type="button" class="danger" id="crash">1 · Simulate crash −22.5%</button>
+<button type="button" class="danger" id="crash">1 · Simulate crash −30%</button>
 <button type="button" class="primary" id="rescue">2 · Keeper: rescue()</button>
 <button type="button" id="reset">3 · Reset</button>
 </div>
@@ -208,9 +208,9 @@ tr:hover td{background:rgba(91,75,255,.05)}
 <div class="mapping" aria-label="Simulation versus real proof numbers">
 <div><span class="tag" style="color:var(--amber)">SIMULATION ABOVE</span><h3>Example numbers, local only</h3>
 <ul><li>Same shape: 1,200 XLM collateral · 270 USDC debt · 100 USDC reserve/cap</li>
-<li>Starts at simulated XLM $0.40, so HF starts lower at <b>1.42</b></li>
-<li>Crash to $0.31: HF <b>1.42 → 1.10</b>, crossing trigger 1.20</li>
-<li>Rescue repays <b>54.35 USDC</b> to reach target HF <b>1.38</b>; reserve/cap left 45.65</li></ul></div>
+<li>Starts at simulated XLM $0.40 with Blend l_factor 0.90, so HF starts at <b>1.60</b></li>
+<li>Crash to $0.28: HF <b>1.60 → 1.12</b>, crossing trigger 1.20</li>
+<li>Rescue repays <b>50.87 USDC</b> to reach target HF <b>1.38</b>; reserve/cap left 49.13</li></ul></div>
 <div><span class="tag" style="color:var(--violet)">REAL TESTNET BELOW</span><h3>Executed numbers, onchain</h3>
 <ul><li>Same position shape: 1,200 XLM · 270 BlendUSDC debt · 100 USDC reserve/cap</li>
 <li>Real oracle price put HF at <b>1.68</b>, so healthy rescue at trigger 1.20 refused</li>
@@ -235,8 +235,8 @@ tr:hover td{background:rgba(91,75,255,.05)}
 (function(){
 "use strict";
 var $=function(id){return document.getElementById(id)};
-var TRIGGER=1.20,TARGET=1.38,LIQ=0.80,CRASH_PRICE=0.31;
-var s,logs,shownHf=1.42,anim=null;var REDUCED=matchMedia("(prefers-reduced-motion: reduce)").matches;var shown={price:0.40,debt:270,reserve:100,capleft:100,spent:0};var statAnim=null;
+var TRIGGER=1.20,TARGET=1.38,LIQ=0.90,CRASH_PRICE=0.28;
+var s,logs,shownHf=1.60,anim=null;var REDUCED=matchMedia("(prefers-reduced-motion: reduce)").matches;var shown={price:0.40,debt:270,reserve:100,capleft:100,spent:0};var statAnim=null;
 function hf(){return s.collateral*s.price*LIQ/s.debt}
 function fmt(n){return n.toFixed(2)}
 function renderLog(){$("log").innerHTML=logs.map(function(m){return "<div>"+m+"</div>"}).join("")}
@@ -278,14 +278,14 @@ function render(){
 }
 function reset(initial){
  s={collateral:1200,price:0.40,debt:270,reserve:100,cap:100,spent:0,crashed:false,rescued:false};
- logs=[initial?"› simulation ready · example position only":"› simulation reset · example position only","› HF 1.42 > trigger 1.20 · rescue would refuse","› tap 1 · Simulate crash"];
+ logs=[initial?"› simulation ready · example position only":"› simulation reset · example position only","› HF 1.60 > trigger 1.20 · rescue would refuse","› tap 1 · Simulate crash"];
  render();
 }
 $("crash").addEventListener("click",function(){
  if(s.crashed)return;
  s.price=CRASH_PRICE;s.crashed=true;
- log("⚠ simulated crash · XLM $0.40 → $0.31 (−22.5%)");
- log("⚠ HF 1.42 → "+fmt(hf())+" · trigger crossed · liquidation 1.00");
+ log("⚠ simulated crash · XLM $0.40 → $0.28 (−30%)");
+ log("⚠ HF 1.60 → "+fmt(hf())+" · trigger crossed · liquidation 1.00");
  log("› now tap 2 · Keeper: rescue()");
  flash("shake");render();
 });

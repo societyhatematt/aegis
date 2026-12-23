@@ -20,7 +20,7 @@ createServer(async (req, res) => {
   if (url.pathname === '/api/state') return json(view());
   if (url.pathname === '/api/crash' && req.method === 'POST') {
     state = { ...state, price: CRASH_PRICE, crashed: true };
-    push(`⚠ simulated crash · XLM $0.40 → $${CRASH_PRICE} (−22.5%) · HF ${healthFactor(state).toFixed(2)} · trigger 1.20 crossed · liquidation at 1.00`);
+    push(`⚠ simulated crash · XLM $0.40 → $${CRASH_PRICE} (−30%) · HF ${healthFactor(state).toFixed(2)} · trigger 1.20 crossed · liquidation at 1.00`);
     return json(view());
   }
   if (url.pathname === '/api/rescue' && req.method === 'POST') {

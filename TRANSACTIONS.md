@@ -42,7 +42,7 @@ XLM $0.42 / USDC $1.00 (7 decimals), pool survived the Dec 16 testnet reset.
   attempt is why the allowance path is documented in the contract.
 - The executed rescue used a borrower-set conservative trigger (1.75)
   because the shared testnet oracle cannot be crashed on cue. The
-  liquidation-edge case (HF 1.10 → 1.38) is shown in the dashboard
+  liquidation-edge case (HF 1.12 → 1.38) is shown in the dashboard
   simulation using identical rules/math, and covered by unit tests.
 
 ## Final vault state

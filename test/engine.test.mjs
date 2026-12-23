@@ -4,12 +4,12 @@ import { freshState, healthFactor, evaluateRescue, applyRescue, CRASH_PRICE } fr
 
 test('healthy position: rescue refused', () => {
   const s = freshState();
-  assert.ok(healthFactor(s) > 1.4);
+  assert.ok(Math.abs(healthFactor(s) - 1.60) < 0.01, healthFactor(s));
   assert.equal(evaluateRescue(s).ok, false);
 });
-test('crash to HF 1.10, rescue restores ~1.38 within cap', () => {
+test('crash to HF 1.12, rescue restores ~1.38 within cap', () => {
   const s = { ...freshState(), price: CRASH_PRICE };
-  assert.ok(Math.abs(healthFactor(s) - 1.10) < 0.01, healthFactor(s));
+  assert.ok(Math.abs(healthFactor(s) - 1.12) < 0.01, healthFactor(s));
   const r = applyRescue(s);
   assert.equal(r.ok, true);
   assert.ok(r.amount <= s.cap && r.amount <= s.reserve);

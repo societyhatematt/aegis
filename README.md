@@ -2,7 +2,7 @@
 
 # Aegis
 
-[![Stellar testnet](https://img.shields.io/badge/Stellar-testnet-5B4BFF)](https://stellar.expert/explorer/testnet/contract/CAZML5M62KPNCDL752FST3Y33437GHLIYOXXZX4OCZH4FEHTLRQOWSLC) [![Blend](https://img.shields.io/badge/Blend-TestnetV2-14120F)](https://github.com/blend-capital) [![License: MIT](https://img.shields.io/badge/License-MIT-B7F04A)](LICENSE)
+[![CI](https://github.com/societyhatematt/aegis/actions/workflows/ci.yml/badge.svg)](https://github.com/societyhatematt/aegis/actions/workflows/ci.yml) [![Stellar testnet](https://img.shields.io/badge/Stellar-testnet-5B4BFF)](https://stellar.expert/explorer/testnet/contract/CAZML5M62KPNCDL752FST3Y33437GHLIYOXXZX4OCZH4FEHTLRQOWSLC) [![Blend](https://img.shields.io/badge/Blend-TestnetV2-14120F)](https://github.com/blend-capital) [![License: MIT](https://img.shields.io/badge/License-MIT-B7F04A)](LICENSE)
 
 **Automatic liquidation rescue for Blend borrowers on Stellar.**
 
@@ -15,8 +15,8 @@ Cream editorial finance, near-black serif, violet rescue accent, ribbon mark. Da
 ## Try it as a judge
 
 1. Open live demo.
-2. Run the labelled simulation: crash XLM −22.5%, HF 1.42 to 1.10, crossing the 1.20 trigger.
-3. Click keeper rescue in the simulation: repay 54.35 USDC toward target HF 1.38.
+2. Run the labelled simulation: crash XLM −30%, HF 1.60 to 1.12, crossing the 1.20 trigger.
+3. Click keeper rescue in the simulation: repay 50.87 USDC toward target HF 1.38.
 4. Check refusal cases and rescue tx in proof table below.
 
 **Before liquidation at 1.00, Aegis fires.**
@@ -46,10 +46,12 @@ Executed on Stellar testnet against the real Blend pool, 2026-12-23:
 | Policy restored | trigger 1.20, target 1.38, cap 100, spent 43.2, reserve 56.8 | [`297a110f…`](https://stellar.expert/explorer/testnet/tx/297a110f7ea00a4c51fb347d0a29f3171e9f4a35239bfe03de5b1f77be2500a8) |
 
 The dashboard crash simulation shows the liquidation-edge case the testnet
-oracle cannot be crashed on cue for: XLM −22.5%, HF **1.42 → 1.10**, crossing
-trigger **1.20**; simulated keeper repays **54.35 USDC** from the capped reserve,
-HF **→ 1.38**. Same rules, same math
-(`lib/engine.mjs` mirrors the contract; both are tested).
+oracle cannot be crashed on cue for: XLM −30%, HF **1.60 → 1.12**, crossing
+trigger **1.20**; simulated keeper repays **50.87 USDC** from the capped reserve,
+HF **→ 1.38**. Same rules, same math: both use the Blend XLM reserve
+**l_factor 0.90** (`L_FACTOR_BPS = 9_000` in the contract, `LIQ_THRESHOLD = 0.90`
+in `lib/engine.mjs` and the dashboard; verified against the live pool, see
+TRANSACTIONS.md). Both are tested in CI.
 
 ## The problem
 
@@ -102,6 +104,7 @@ flowchart LR
 ```bash
 npm install
 npm test            # 6 engine tests: healthy refusal, crash rescue, cap, reserve, cooldown
+# CI (.github/workflows/ci.yml) runs JS tests + cargo test on every push
 npm start           # dashboard on :3000 — crash XLM, watch Aegis fire
 cargo test          # Soroban vault tests (mock pool/oracle)
 stellar contract build
@@ -127,8 +130,10 @@ borrower communities, wallet integrations, keeper template for other pools.
   interest accrues on shares, so long-lived positions need periodic
   reconciliation against `get_positions`.
 - **Oracle:** prices come from the Blend pool's SEP-40 oracle (mock on
-  testnet, XLM $0.42 at proof time). Production needs a tighter staleness
-  bound and a Reflector deviation cross-check with pause — oracle
+  testnet, XLM $0.42 at proof time). The contract rejects prices older than
+  **7 days** — a deliberate testnet compromise because the mock oracle lags.
+  That bound is far too loose for mainnet: production needs a minutes-scale
+  staleness bound and a Reflector deviation cross-check with pause — oracle
   manipulation has drained lending pools before.
 - **Reserve exhaustion:** if the crash is deeper than cap + reserve, rescue
   is partial. Aegis buys time; it does not repeal liquidation.
