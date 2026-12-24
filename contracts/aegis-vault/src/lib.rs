@@ -11,7 +11,10 @@ use soroban_sdk::{
     vec, Address, Env, Symbol, Val, Vec,
 };
 
-const L_FACTOR_BPS: i128 = 9_000; // XLM reserve l_factor on Blend testnet pool (0.90)
+// Hardcoded for this build: XLM reserve l_factor on the Blend TestnetV2 pool
+// is 0.90 (verified live, see TRANSACTIONS.md). A multi-collateral vault must
+// read l_factor per reserve from the pool instead of hardcoding it.
+const L_FACTOR_BPS: i128 = 9_000;
 const BPS: i128 = 10_000;
 
 #[contracterror]
@@ -25,12 +28,14 @@ pub enum Error {
     NoPosition = 5,
     BadPolicy = 6,
     StalePrice = 7,
+    BadAmount = 8,
+    UnsafeWithdraw = 9,
 }
 
 #[derive(Clone)]
 #[contracttype]
 pub struct BlendRequest {
-    pub request_type: u32, // Blend RequestType: SupplyCollateral=2, Borrow=4, Repay=5
+    pub request_type: u32, // Blend RequestType: SupplyCollateral=2, WithdrawCollateral=3, Borrow=4, Repay=5
     pub address: Address,
     pub amount: i128,
 }
@@ -125,6 +130,9 @@ impl AegisVault {
     pub fn open(env: Env, collateral_amount: i128, borrow_amount: i128) {
         let mut s = Self::load(&env);
         s.owner.require_auth();
+        if collateral_amount < 0 || borrow_amount < 0 || (collateral_amount == 0 && borrow_amount == 0) {
+            panic_with_error!(&env, Error::BadAmount);
+        }
         let vault = env.current_contract_address();
         if collateral_amount > 0 {
             token::Client::new(&env, &s.collateral_token)
@@ -151,6 +159,9 @@ impl AegisVault {
     pub fn fund_reserve(env: Env, amount: i128) {
         let mut s = Self::load(&env);
         s.owner.require_auth();
+        if amount <= 0 {
+            panic_with_error!(&env, Error::BadAmount);
+        }
         token::Client::new(&env, &s.debt_token)
             .transfer(&s.owner, &env.current_contract_address(), &amount);
         s.reserve += amount;
@@ -161,6 +172,9 @@ impl AegisVault {
     pub fn withdraw_reserve(env: Env, amount: i128) {
         let mut s = Self::load(&env);
         s.owner.require_auth();
+        if amount <= 0 {
+            panic_with_error!(&env, Error::BadAmount);
+        }
         if amount > s.reserve {
             panic_with_error!(&env, Error::ReserveEmpty);
         }
@@ -170,10 +184,106 @@ impl AegisVault {
         Self::save(&env, &s);
     }
 
+    /// Owner repays debt from their own funds (does not touch the reserve).
+    /// Amount is capped at tracked debt; Blend interest drift means a small
+    /// residual liability can remain until reconciliation (see README).
+    pub fn repay_debt(env: Env, amount: i128) -> i128 {
+        let mut s = Self::load(&env);
+        s.owner.require_auth();
+        if amount <= 0 || s.debt <= 0 {
+            panic_with_error!(&env, Error::BadAmount);
+        }
+        let amount = amount.min(s.debt);
+        let vault = env.current_contract_address();
+        token::Client::new(&env, &s.debt_token).transfer(&s.owner, &vault, &amount);
+        token::Client::new(&env, &s.debt_token).approve(
+            &vault, &s.pool, &amount, &(env.ledger().sequence() + 1000));
+        let requests = vec![&env, BlendRequest {
+            request_type: 5, // Repay
+            address: s.debt_token.clone(),
+            amount,
+        }];
+        BlendPoolClient::new(&env, &s.pool).submit_with_allowance(&vault, &vault, &vault, &requests);
+        s.debt -= amount;
+        Self::save(&env, &s);
+        amount
+    }
+
+    /// Owner withdraws collateral back to their own account. Refused if the
+    /// withdrawal would push HF to/below the trigger while debt remains, so
+    /// the exit path cannot be used to walk into liquidation.
+    pub fn withdraw_collateral(env: Env, amount: i128) {
+        let mut s = Self::load(&env);
+        s.owner.require_auth();
+        if amount <= 0 || amount > s.collateral_qty {
+            panic_with_error!(&env, Error::BadAmount);
+        }
+        if s.debt > 0 {
+            let coll_price = Self::price(&env, &s, &s.collateral_token);
+            let debt_price = Self::price(&env, &s, &s.debt_token);
+            let adj = (s.collateral_qty - amount) * coll_price * L_FACTOR_BPS / BPS;
+            let hf_after = adj * BPS / (s.debt * debt_price);
+            if hf_after <= s.trigger_bps {
+                panic_with_error!(&env, Error::UnsafeWithdraw);
+            }
+        }
+        let vault = env.current_contract_address();
+        let requests = vec![&env, BlendRequest {
+            request_type: 3, // WithdrawCollateral
+            address: s.collateral_token.clone(),
+            amount,
+        }];
+        BlendPoolClient::new(&env, &s.pool).submit_with_allowance(&vault, &vault, &s.owner, &requests);
+        s.collateral_qty -= amount;
+        Self::save(&env, &s);
+    }
+
+    /// Owner closes the position in one Blend submit: repay all tracked debt
+    /// from owner funds, withdraw all collateral to the owner, and return any
+    /// remaining reserve. Interest drift can leave a dust liability on Blend;
+    /// see README honest limits.
+    pub fn close_position(env: Env) {
+        let mut s = Self::load(&env);
+        s.owner.require_auth();
+        if s.collateral_qty <= 0 && s.debt <= 0 && s.reserve <= 0 {
+            panic_with_error!(&env, Error::NoPosition);
+        }
+        let vault = env.current_contract_address();
+        let mut requests = vec![&env];
+        if s.debt > 0 {
+            token::Client::new(&env, &s.debt_token).transfer(&s.owner, &vault, &s.debt);
+            token::Client::new(&env, &s.debt_token).approve(
+                &vault, &s.pool, &s.debt, &(env.ledger().sequence() + 1000));
+            requests.push_back(BlendRequest {
+                request_type: 5, // Repay
+                address: s.debt_token.clone(),
+                amount: s.debt,
+            });
+        }
+        if s.collateral_qty > 0 {
+            requests.push_back(BlendRequest {
+                request_type: 3, // WithdrawCollateral
+                address: s.collateral_token.clone(),
+                amount: s.collateral_qty,
+            });
+        }
+        if !requests.is_empty() {
+            BlendPoolClient::new(&env, &s.pool).submit_with_allowance(&vault, &vault, &s.owner, &requests);
+        }
+        if s.reserve > 0 {
+            token::Client::new(&env, &s.debt_token).transfer(&vault, &s.owner, &s.reserve);
+        }
+        s.collateral_qty = 0;
+        s.debt = 0;
+        s.reserve = 0;
+        Self::save(&env, &s);
+        env.events().publish((Symbol::new(&env, "close"),), ());
+    }
+
     pub fn set_policy(env: Env, cap: i128, trigger_bps: i128, target_bps: i128, cooldown_secs: u64) {
         let mut s = Self::load(&env);
         s.owner.require_auth();
-        if cap < s.spent || trigger_bps <= BPS || target_bps <= trigger_bps {
+        if cap <= 0 || cap < s.spent || trigger_bps <= BPS || target_bps <= trigger_bps {
             panic_with_error!(&env, Error::BadPolicy);
         }
         s.cap = cap;

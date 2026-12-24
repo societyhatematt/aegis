@@ -2,6 +2,35 @@ import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { extname, join, normalize, sep } from 'node:path';
 import { freshState, healthFactor, applyRescue, evaluateRescue, CRASH_PRICE, TRIGGER_HF, TARGET_HF, round2 } from './lib/engine.mjs';
+import { rpc, Contract, TransactionBuilder, Networks, scValToNative } from '@stellar/stellar-sdk';
+
+// Live vault read (simulation above stays local). Read-only Soroban RPC
+// simulation of state() + health_factor_bps(); no signing, no funds move.
+const VAULT = process.env.AEGIS_VAULT || 'CBAQ2PP7K6E2QGVANAL52JBBVR7ZLGERPCLOJRONH5EHVY7XUWBUSZVC';
+const VAULT_OWNER = process.env.AEGIS_VAULT_OWNER || 'GAFDUGHZPLAUJB2OU7EBQDHUHOP6BB2L2STTFOKT6WSE7XGBHSEUSGBO';
+const stellarRpc = new rpc.Server(process.env.STELLAR_RPC || 'https://soroban-testnet.stellar.org');
+let liveCache = { at: 0, data: null };
+async function liveVault() {
+  if (Date.now() - liveCache.at < 15_000 && liveCache.data) return liveCache.data;
+  const src = await stellarRpc.getAccount(VAULT_OWNER);
+  const call = async (fn) => {
+    const tx = new TransactionBuilder(src, { fee: '100000', networkPassphrase: Networks.TESTNET })
+      .addOperation(new Contract(VAULT).call(fn)).setTimeout(60).build();
+    const sim = await stellarRpc.simulateTransaction(tx);
+    if (sim.error) throw new Error(sim.error);
+    return scValToNative(sim.result.retval);
+  };
+  const [state, hfBps] = [await call('state'), await call('health_factor_bps')];
+  const n = (v) => Number(v) / 1e7;
+  const data = { live: true, network: 'stellar-testnet', vault: VAULT, fetchedAt: new Date().toISOString(),
+    hf: Number(hfBps) / 10000, triggerHf: Number(state.trigger_bps) / 10000,
+    targetHf: Number(state.target_bps) / 10000, collateralXlm: n(state.collateral_qty),
+    debtUsdc: n(state.debt), reserveUsdc: n(state.reserve), capUsdc: n(state.cap),
+    spentUsdc: n(state.spent), capLeftUsdc: round2(n(state.cap) - n(state.spent)),
+    rescues: Number(state.rescues), cooldownSecs: Number(state.cooldown_secs) };
+  liveCache = { at: Date.now(), data };
+  return data;
+}
 
 let state = freshState();
 let log = [{ t: Date.now(), msg: 'simulation ready · HF ' + healthFactor(state).toFixed(2) + ' · trigger 1.20 · target 1.38 · cap 100 USDC' }];
@@ -34,6 +63,10 @@ createServer(async (req, res) => {
     return json(view());
   }
   if (url.pathname === '/api/health') return json({ ok: true });
+  if (url.pathname === '/api/live-vault') {
+    try { return json(await liveVault()); }
+    catch (e) { res.writeHead(502, { 'content-type': 'application/json' }); return res.end(JSON.stringify({ live: false, error: 'live vault read failed', detail: String(e.message || e).slice(0, 200) })); }
+  }
   const path = url.pathname === '/' ? '/index.html' : url.pathname;
   const publicDir = join(process.cwd(), 'public');
   const filePath = normalize(join(publicDir, path));

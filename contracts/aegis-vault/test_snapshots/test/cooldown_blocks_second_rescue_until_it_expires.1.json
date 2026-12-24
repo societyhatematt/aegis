@@ -46,6 +46,7 @@
       ]
     ],
     [],
+    [],
     [
       [
         "CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAITA4",
@@ -81,7 +82,7 @@
                   "address": "CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD2KM"
                 },
                 {
-                  "i128": "3000000000"
+                  "i128": "40000000000"
                 }
               ]
             }
@@ -100,7 +101,7 @@
               "function_name": "set_policy",
               "args": [
                 {
-                  "i128": "3000000000"
+                  "i128": "10000000000"
                 },
                 {
                   "i128": "12000"
@@ -131,7 +132,7 @@
                   "i128": "12000000000"
                 },
                 {
-                  "i128": "10000000000"
+                  "i128": "4000000000"
                 }
               ]
             }
@@ -171,7 +172,7 @@
               "function_name": "fund_reserve",
               "args": [
                 {
-                  "i128": "3000000000"
+                  "i128": "10000000000"
                 }
               ]
             }
@@ -190,7 +191,7 @@
                       "address": "CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAARQG5"
                     },
                     {
-                      "i128": "3000000000"
+                      "i128": "10000000000"
                     }
                   ]
                 }
@@ -215,7 +216,7 @@
                   "i128": "0"
                 },
                 {
-                  "i128": "3000000000"
+                  "i128": "1000000000"
                 }
               ]
             }
@@ -421,7 +422,7 @@
                         "symbol": "last_amount"
                       },
                       "val": {
-                        "i128": "826086956"
+                        "i128": "1000000000"
                       }
                     },
                     {
@@ -455,7 +456,24 @@
                   "executable": {
                     "wasm": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
                   },
-                  "storage": null
+                  "storage": [
+                    {
+                      "key": {
+                        "symbol": "debt_asset"
+                      },
+                      "val": {
+                        "address": "CDS3FDGQ4JA2V3F26Y4BMWWJEC5TT26RJBN7KIQKUMVO2MAOCMDTSZ7A"
+                      }
+                    },
+                    {
+                      "key": {
+                        "symbol": "debt_price"
+                      },
+                      "val": {
+                        "i128": "10000000"
+                      }
+                    }
+                  ]
                 }
               }
             }
@@ -534,7 +552,7 @@
                               "symbol": "cap"
                             },
                             "val": {
-                              "i128": "3000000000"
+                              "i128": "10000000000"
                             }
                           },
                           {
@@ -566,7 +584,7 @@
                               "symbol": "debt"
                             },
                             "val": {
-                              "i128": "10000000000"
+                              "i128": "3286956521"
                             }
                           },
                           {
@@ -622,7 +640,7 @@
                               "symbol": "reserve"
                             },
                             "val": {
-                              "i128": "0"
+                              "i128": "8286956521"
                             }
                           },
                           {
@@ -630,7 +648,7 @@
                               "symbol": "spent"
                             },
                             "val": {
-                              "i128": "3000000000"
+                              "i128": "1713043479"
                             }
                           },
                           {
@@ -971,7 +989,7 @@
                       "symbol": "amount"
                     },
                     "val": {
-                      "i128": "826086956"
+                      "i128": "1000000000"
                     }
                   },
                   {
@@ -1015,7 +1033,7 @@
                       "symbol": "amount"
                     },
                     "val": {
-                      "i128": "0"
+                      "i128": "30000000000"
                     }
                   },
                   {
@@ -1067,7 +1085,7 @@
                       "symbol": "amount"
                     },
                     "val": {
-                      "i128": "3000000000"
+                      "i128": "10000000000"
                     }
                   },
                   {

@@ -1,9 +1,44 @@
 # Aegis — testnet proof
 
-All transactions on Stellar testnet, 2026-12-23. Explorer: stellar.expert.
-Machine-readable record: [`deployments/testnet.json`](deployments/testnet.json).
+All transactions on Stellar testnet. Explorer: stellar.expert.
+Machine-readable records: [`deployments/testnet.json`](deployments/testnet.json) (v1, 2026-12-23),
+[`deployments/testnet-v2.json`](deployments/testnet-v2.json) (v2, 2026-12-24, current vault).
 
-## Contracts
+## Vault v2 — separate keeper + owner exit path (2026-12-24, current)
+
+Audit fix deploy: v1 vault had no collateral exit and its rescue was
+owner-signed. V2 adds owner-only `repay_debt` / `withdraw_collateral`
+(refuses if HF would fall to/below trigger) / `close_position`, amount
+guards, and the rescue below was submitted by a **separate keeper account**
+`GDXPSINJCWZISMKXQAVC6SMTSRIEB4ZGKKN35P4QVYWQQBTRLZGQQ6IH` running `keeper/keeper.mjs` — not the owner
+`GAFDUGHZPLAUJB2OU7EBQDHUHOP6BB2L2STTFOKT6WSE7XGBHSEUSGBO`. Keeper holds no authority; it only pays fees.
+
+| Contract | Address |
+|---|---|
+| Aegis Vault v2 | `CBAQ2PP7K6E2QGVANAL52JBBVR7ZLGERPCLOJRONH5EHVY7XUWBUSZVC` |
+| Keeper (separate account) | `GDXPSINJCWZISMKXQAVC6SMTSRIEB4ZGKKN35P4QVYWQQBTRLZGQQ6IH` |
+
+| Step | Hash |
+|---|---|
+| Upload vault v2 WASM (`1bfc340f…`) | `9b05ac620ec085d9c39c9cba3cf4c5f6540fc19b673898eb471b03457d5a1b28` |
+| Deploy vault v2 (cap 100, trigger 1.20, target 1.38, cooldown 60s) | `dd0c508bee20a6e2a8874bee547833b429e063291949d3f4fd3da4ee75e26a02` |
+| Open position: supply 1,200 XLM, borrow 270 BlendUSDC, HF 1.68 | `d993b96392ed5fe963f157c289beacdff5463f0c11b579c7adeb3a3b11e61a87` |
+| Fund capped reserve: 100 USDC | `5e5e995fbd771aa8e9c7c1f4ef5e92a5cced6825d0aa497fc7d87c8d66585fca` |
+| Healthy rescue attempt at trigger 1.20 | refused onchain (`Healthy`), simulation only |
+| Set conservative borrower line: trigger 1.75, target 2.00 | `6cd7bddc39d89e2e7b27390b3403353562f959b6acf71c92f8a2469d13e50c5e` |
+| **Keeper rescue from separate keeper account: repaid 43.2 USDC, HF 1.68 → 2.00** | `948c9ea81d9e9c0ddc1391153631830c516e181a2cd3a1e56e6f767502ba9a02` |
+| Restore default policy: trigger 1.20, target 1.38 | `b421ce546a84a436afa526bda7c4be64ebb7cc86989b17378bb666c978f3c238` |
+| Owner exit proof: `repay_debt` 10 USDC from owner funds | `36be5f1b6e27990b0c7e31991a069e7451969a1ae36965ec1336523cea7987dd` |
+| Owner exit proof: `withdraw_collateral` 10 XLM to owner | `b3c7bd5e248f807584bf760bbb78d92d9b2cb3b5cab00406cfa31c97d6e11c6a` |
+
+Final v2 vault state: cap 100 · spent 43.2 · reserve 56.8 · debt 216.8 ·
+collateral 1,190 XLM · rescues 1 · trigger 1.20 · target 1.38 · cooldown 60s ·
+HF 2.07 at proof time. Dashboard reads this state live via Soroban RPC
+(`/api/live-vault`).
+
+## Vault v1 (2026-12-23, superseded)
+
+### V1 contracts
 
 | Contract | Address |
 |---|---|
@@ -45,7 +80,7 @@ XLM $0.42 / USDC $1.00 (7 decimals), pool survived the Dec 16 testnet reset.
   liquidation-edge case (HF 1.12 → 1.38) is shown in the dashboard
   simulation using identical rules/math, and covered by unit tests.
 
-## Final vault state
+## Final v1 vault state
 
 cap 100 · spent 43.2 · reserve 56.8 · debt 226.8 · collateral 1,200 XLM ·
 rescues 1 · trigger 1.20 · target 1.38 · cooldown 60s.

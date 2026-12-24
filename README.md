@@ -2,11 +2,13 @@
 
 # Aegis
 
-[![CI](https://github.com/societyhatematt/aegis/actions/workflows/ci.yml/badge.svg)](https://github.com/societyhatematt/aegis/actions/workflows/ci.yml) [![Stellar testnet](https://img.shields.io/badge/Stellar-testnet-5B4BFF)](https://stellar.expert/explorer/testnet/contract/CAZML5M62KPNCDL752FST3Y33437GHLIYOXXZX4OCZH4FEHTLRQOWSLC) [![Blend](https://img.shields.io/badge/Blend-TestnetV2-14120F)](https://github.com/blend-capital) [![License: MIT](https://img.shields.io/badge/License-MIT-B7F04A)](LICENSE)
+[![CI](https://github.com/societyhatematt/aegis/actions/workflows/ci.yml/badge.svg)](https://github.com/societyhatematt/aegis/actions/workflows/ci.yml) [![Stellar testnet](https://img.shields.io/badge/Stellar-testnet-5B4BFF)](https://stellar.expert/explorer/testnet/contract/CBAQ2PP7K6E2QGVANAL52JBBVR7ZLGERPCLOJRONH5EHVY7XUWBUSZVC) [![Blend](https://img.shields.io/badge/Blend-TestnetV2-14120F)](https://github.com/blend-capital) [![License: MIT](https://img.shields.io/badge/License-MIT-B7F04A)](LICENSE)
 
 **Automatic liquidation rescue for Blend borrowers on Stellar.**
 
 Live: https://aegis-production-1ca989a9.up.railway.app
+
+![Aegis dashboard: crash simulation console and live vault state](docs/screenshot.png)
 
 ## Look
 
@@ -29,21 +31,22 @@ keeper triggers `rescue()` and the vault repays automatically — and it
 | | |
 |---|---|
 | Live demo | https://aegis-production-1ca989a9.up.railway.app |
-| Vault (Stellar testnet) | [`CAZML5M62KPNCDL752FST3Y33437GHLIYOXXZX4OCZH4FEHTLRQOWSLC`](https://stellar.expert/explorer/testnet/contract/CAZML5M62KPNCDL752FST3Y33437GHLIYOXXZX4OCZH4FEHTLRQOWSLC) |
+| Vault (Stellar testnet) | [`CBAQ2PP7K6E2QGVANAL52JBBVR7ZLGERPCLOJRONH5EHVY7XUWBUSZVC`](https://stellar.expert/explorer/testnet/contract/CBAQ2PP7K6E2QGVANAL52JBBVR7ZLGERPCLOJRONH5EHVY7XUWBUSZVC) |
 | Blend pool | [`CCEBVDYM32YNYCVNRXQKDFFPISJJCV557CDZEIRBEE4NCV4KHPQ44HGF`](https://stellar.expert/explorer/testnet/contract/CCEBVDYM32YNYCVNRXQKDFFPISJJCV557CDZEIRBEE4NCV4KHPQ44HGF) (TestnetV2, status 0, verified live 2026-12-23) |
 | Rescue proof | [TRANSACTIONS.md](TRANSACTIONS.md) |
 
 ## Proof first
 
-Executed on Stellar testnet against the real Blend pool, 2026-12-23:
+Executed on Stellar testnet against the real Blend pool, 2026-12-24 (vault v2 with owner exit path; v1 proof kept in TRANSACTIONS.md):
 
 | Step | Result | Tx |
 |---|---|---|
-| Open position | 1,200 XLM collateral supplied, 270 BlendUSDC borrowed, HF **1.68** | [`e8029c88…`](https://stellar.expert/explorer/testnet/tx/e8029c88e9083d0d06e47d575171510349f85035a76ff63334fe07c1b2579837) |
-| Fund reserve | 100 USDC capped reserve in vault | [`44bc81c7…`](https://stellar.expert/explorer/testnet/tx/44bc81c76cb7721993e2c04583b1b08f76c6f1a1fd5dd24c1e5838e9ee89d970) |
+| Open position | 1,200 XLM collateral supplied, 270 BlendUSDC borrowed, HF **1.68** | [`d993b963…`](https://stellar.expert/explorer/testnet/tx/d993b96392ed5fe963f157c289beacdff5463f0c11b579c7adeb3a3b11e61a87) |
+| Fund reserve | 100 USDC capped reserve in vault | [`5e5e995f…`](https://stellar.expert/explorer/testnet/tx/5e5e995fbd771aa8e9c7c1f4ef5e92a5cced6825d0aa497fc7d87c8d66585fca) |
 | Healthy rescue attempt | **Refused onchain** (HF 1.68 > trigger 1.20) | simulation error, see TRANSACTIONS.md |
-| Keeper rescue | Borrower set conservative line 1.75 → vault repaid **43.2 USDC**, HF **1.68 → 2.00** | [`9006c4bb…`](https://stellar.expert/explorer/testnet/tx/9006c4bbcfad9a1f9702eed69d09483e6806ccd202a047b48eb1dbc504d1eb0c) |
-| Policy restored | trigger 1.20, target 1.38, cap 100, spent 43.2, reserve 56.8 | [`297a110f…`](https://stellar.expert/explorer/testnet/tx/297a110f7ea00a4c51fb347d0a29f3171e9f4a35239bfe03de5b1f77be2500a8) |
+| Keeper rescue | Borrower set conservative line 1.75 → **separate keeper account** `GDXPSINJ…` (not the owner) ran `keeper/keeper.mjs`, vault repaid **43.2 USDC**, HF **1.68 → 2.00** | [`948c9ea8…`](https://stellar.expert/explorer/testnet/tx/948c9ea81d9e9c0ddc1391153631830c516e181a2cd3a1e56e6f767502ba9a02) |
+| Policy restored | trigger 1.20, target 1.38, cap 100, spent 43.2, reserve 56.8 |
+| Owner exit proof | owner `repay_debt` 10 USDC from own funds, then `withdraw_collateral` 10 XLM; HF **2.07**, collateral 1,190 XLM, debt 216.8 | [`36be5f1b…`](https://stellar.expert/explorer/testnet/tx/36be5f1b6e27990b0c7e31991a069e7451969a1ae36965ec1336523cea7987dd) · [`b3c7bd5e…`](https://stellar.expert/explorer/testnet/tx/b3c7bd5e248f807584bf760bbb78d92d9b2cb3b5cab00406cfa31c97d6e11c6a) | [`b421ce54…`](https://stellar.expert/explorer/testnet/tx/b421ce546a84a436afa526bda7c4be64ebb7cc86989b17378bb666c978f3c238) |
 
 The dashboard crash simulation shows the liquidation-edge case the testnet
 oracle cannot be crashed on cue for: XLM −30%, HF **1.60 → 1.12**, crossing
@@ -85,7 +88,7 @@ flowchart LR
 ### Aegis cannot…
 
 - borrow against your collateral (no keeper borrow path exists)
-- withdraw collateral or reserve (owner-only functions)
+- withdraw collateral or reserve (keeper has no withdrawal path; owner exit is `repay_debt` / `withdraw_collateral` / `close_position`, owner-only, and collateral withdrawal refuses if it would push HF to/below the trigger while debt remains)
 - spend past your cap, or past the reserve balance
 - rescue a healthy position, or twice inside the cooldown
 
@@ -95,21 +98,33 @@ flowchart LR
 |---|---|---|
 | Aegis Vault (Soroban/Rust) | Owns Blend position + reserve; enforces HF/cap/cooldown; repays | `contracts/aegis-vault/src/lib.rs` |
 | Keeper (Node) | Polls `health_factor_bps`, submits `rescue()` at trigger | `keeper/keeper.mjs` |
-| Dashboard + simulation | Equinur-style judge demo: crash → rescue → receipt | `public/`, `server.mjs`, `lib/engine.mjs` |
-| Deploy/proof script | Deploys vault, opens real Blend position, runs rescue | `scripts/deploy-testnet.mjs` |
-| Proof record | Every tx hash, refusal, final state | `TRANSACTIONS.md`, `deployments/testnet.json` |
+| Dashboard + simulation | judge demo: crash → rescue → receipt | `public/`, `server.mjs`, `lib/engine.mjs` |
+| Deploy/proof scripts | v1 proof; v2 deploy + separate-keeper rescue + owner exit proof | `scripts/deploy-testnet.mjs`, `scripts/proof-v2.mjs` |
+| Proof record | Every tx hash, refusal, final state | `TRANSACTIONS.md`, `deployments/testnet.json`, `deployments/testnet-v2.json` |
 
 ## Run it
+
+Versions used: Node 24 (CI: Node 20), Rust stable (cargo 1.100), soroban-sdk 25,
+@stellar/stellar-sdk 17.5. Stellar CLI is not required; deploy/proof scripts
+use the JS SDK and read the deployer identity from
+`~/.config/stellar/identity/aegis-deployer.toml` (never committed).
 
 ```bash
 npm install
 npm test            # 6 engine tests: healthy refusal, crash rescue, cap, reserve, cooldown
+cargo test          # 7 Soroban vault tests: distinct oracle prices, guards, owner exit, cooldown, auth
 # CI (.github/workflows/ci.yml) runs JS tests + cargo test on every push
-npm start           # dashboard on :3000 — crash XLM, watch Aegis fire
-cargo test          # Soroban vault tests (mock pool/oracle)
-stellar contract build
-AEGIS_VAULT=CAZML5M62KPNCDL752FST3Y33437GHLIYOXXZX4OCZH4FEHTLRQOWSLC \
-AEGIS_KEEPER_SECRET=S... npm run keeper
+npm start           # dashboard on :3000 — simulation + live vault state via RPC
+
+# build + deploy a fresh vault and run the full testnet proof
+# (open position, fund reserve, separate-keeper rescue, owner exit proof)
+cargo build --release --target wasm32v1-none -p aegis-vault
+node scripts/proof-v2.mjs
+
+# run the keeper against a vault (keeper account only needs testnet fees;
+# it is not the owner and cannot borrow/withdraw)
+AEGIS_VAULT=CBAQ2PP7K6E2QGVANAL52JBBVR7ZLGERPCLOJRONH5EHVY7XUWBUSZVC AEGIS_KEEPER_SECRET=<keeper secret> node keeper/keeper.mjs
+AEGIS_KEEPER_ONCE=1 AEGIS_VAULT=CBAQ2PP7K6E2QGVANAL52JBBVR7ZLGERPCLOJRONH5EHVY7XUWBUSZVC AEGIS_KEEPER_SECRET=<keeper secret> node keeper/keeper.mjs
 ```
 
 ## Market
@@ -128,7 +143,14 @@ borrower communities, wallet integrations, keeper template for other pools.
   position stays in the borrower's own account.
 - **Accounting drift:** vault tracks collateral/debt quantities; Blend
   interest accrues on shares, so long-lived positions need periodic
-  reconciliation against `get_positions`.
+  reconciliation against `get_positions`. `close_position()` repays tracked
+  debt and withdraws tracked collateral in one Blend submit; interest drift
+  can leave a dust liability, so a production close needs that reconciliation
+  (or a repay buffer) first. Partial exit (`repay_debt`,
+  `withdraw_collateral`) is proven on testnet; full close is unit-tested.
+- **Hardcoded l_factor:** `L_FACTOR_BPS = 9_000` is the XLM reserve factor on
+  this Blend pool, verified live. A multi-collateral vault must read the
+  factor per reserve from the pool.
 - **Oracle:** prices come from the Blend pool's SEP-40 oracle (mock on
   testnet, XLM $0.42 at proof time). The contract rejects prices older than
   **7 days** — a deliberate testnet compromise because the mock oracle lags.

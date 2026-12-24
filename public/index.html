@@ -204,7 +204,12 @@ tr:hover td{background:rgba(91,75,255,.05)}
 
 <section class="block rv" id="proof"><div class="card">
 <h2>Real proof — Stellar testnet, already executed</h2>
-<p>Not the simulation above. On 2026-12-23 Aegis opened a vault-owned Blend position and executed a capped rescue. Because the shared testnet oracle cannot be crashed on cue, the borrower temporarily set a conservative trigger of 1.75 and target of 2.00; afterwards the default policy was restored to trigger 1.20 and target 1.38.</p>
+<p>Not the simulation above. On 2026-12-24 Aegis v2 opened a vault-owned Blend position and a separate keeper account executed a capped rescue. Because the shared testnet oracle cannot be crashed on cue, the borrower temporarily set a conservative trigger of 1.75 and target of 2.00; afterwards the default policy was restored to trigger 1.20 and target 1.38.</p>
+<div class="mapping" aria-label="Live vault state from Stellar testnet" style="grid-template-columns:1fr">
+<div><span class="tag" style="color:var(--violet)">LIVE VAULT STATE · STELLAR TESTNET RPC</span>
+<h3 id="live-hf">Reading vault…</h3>
+<ul id="live-list"><li>Fetching <code>state()</code> + <code>health_factor_bps()</code> from the vault contract via Soroban RPC. Read-only; no wallet, no funds move.</li></ul>
+<p class="note" id="live-note" style="color:var(--mut)">Refreshes every 30 seconds. This is the real vault below the simulation, not the example position above.</p></div></div>
 <div class="mapping" aria-label="Simulation versus real proof numbers">
 <div><span class="tag" style="color:var(--amber)">SIMULATION ABOVE</span><h3>Example numbers, local only</h3>
 <ul><li>Same shape: 1,200 XLM collateral · 270 USDC debt · 100 USDC reserve/cap</li>
@@ -215,18 +220,19 @@ tr:hover td{background:rgba(91,75,255,.05)}
 <ul><li>Same position shape: 1,200 XLM · 270 BlendUSDC debt · 100 USDC reserve/cap</li>
 <li>Real oracle price put HF at <b>1.68</b>, so healthy rescue at trigger 1.20 refused</li>
 <li>Shared oracle cannot crash on cue, so borrower temporarily set trigger 1.75 / target 2.00</li>
-<li>Keeper repaid <b>43.20 USDC</b>: HF <b>1.68 → 2.00</b>; reserve/cap left 56.80, policy restored to 1.20 / 1.38</li></ul></div>
+<li>Separate keeper account (not the owner) repaid <b>43.20 USDC</b>: HF <b>1.68 → 2.00</b>; reserve/cap left 56.80, policy restored to 1.20 / 1.38, then owner exit proof: repaid 10 more and withdrew 10 XLM, HF 2.07</li></ul></div>
 </div>
 <p class="note" style="color:var(--mut)">Why amounts differ: different starting HF and different target. Simulation proves the liquidation-edge path; testnet rows prove the vault and keeper actually execute and refuse.</p>
 <div class="tablewrap" tabindex="0" aria-label="Real testnet proof table"><table>
 <tr><th>Step</th><th>Real result</th><th>Evidence</th></tr>
-<tr><td data-label="STEP">Open position</td><td data-label="REAL RESULT">1,200 XLM collateral · 270 BlendUSDC debt · HF 1.68</td><td data-label="EVIDENCE"><a target="_blank" rel="noopener noreferrer" href="https://stellar.expert/explorer/testnet/tx/e8029c88e9083d0d06e47d575171510349f85035a76ff63334fe07c1b2579837">e8029c88…</a></td></tr>
-<tr><td data-label="STEP">Fund reserve</td><td data-label="REAL RESULT">100 USDC · cap 100 USDC</td><td data-label="EVIDENCE"><a target="_blank" rel="noopener noreferrer" href="https://stellar.expert/explorer/testnet/tx/44bc81c76cb7721993e2c04583b1b08f76c6f1a1fd5dd24c1e5838e9ee89d970">44bc81c7…</a></td></tr>
+<tr><td data-label="STEP">Open position</td><td data-label="REAL RESULT">1,200 XLM collateral · 270 BlendUSDC debt · HF 1.68</td><td data-label="EVIDENCE"><a target="_blank" rel="noopener noreferrer" href="https://stellar.expert/explorer/testnet/tx/d993b96392ed5fe963f157c289beacdff5463f0c11b579c7adeb3a3b11e61a87">d993b963…</a></td></tr>
+<tr><td data-label="STEP">Fund reserve</td><td data-label="REAL RESULT">100 USDC · cap 100 USDC</td><td data-label="EVIDENCE"><a target="_blank" rel="noopener noreferrer" href="https://stellar.expert/explorer/testnet/tx/5e5e995fbd771aa8e9c7c1f4ef5e92a5cced6825d0aa497fc7d87c8d66585fca">5e5e995f…</a></td></tr>
 <tr><td data-label="STEP">Healthy rescue attempt</td><td data-label="REAL RESULT">Refused: HF 1.68 &gt; default trigger 1.20</td><td data-label="EVIDENCE">Simulation error in TRANSACTIONS.md</td></tr>
-<tr><td data-label="STEP">Keeper rescue</td><td data-label="REAL RESULT">Temporary trigger 1.75 / target 2.00 · repaid 43.20 USDC · HF 1.68 → 2.00</td><td data-label="EVIDENCE"><a target="_blank" rel="noopener noreferrer" href="https://stellar.expert/explorer/testnet/tx/9006c4bbcfad9a1f9702eed69d09483e6806ccd202a047b48eb1dbc504d1eb0c">9006c4bb…</a></td></tr>
-<tr><td data-label="STEP">Policy restored</td><td data-label="REAL RESULT">Trigger 1.20 · target 1.38 · cap left 56.80 · reserve 56.80 · debt 226.80</td><td data-label="EVIDENCE"><a target="_blank" rel="noopener noreferrer" href="https://stellar.expert/explorer/testnet/tx/297a110f7ea00a4c51fb347d0a29f3171e9f4a35239bfe03de5b1f77be2500a8">297a110f…</a></td></tr>
+<tr><td data-label="STEP">Keeper rescue</td><td data-label="REAL RESULT">Separate keeper account GDXPSINJ… (not owner) · temporary trigger 1.75 / target 2.00 · repaid 43.20 USDC · HF 1.68 → 2.00</td><td data-label="EVIDENCE"><a target="_blank" rel="noopener noreferrer" href="https://stellar.expert/explorer/testnet/tx/948c9ea81d9e9c0ddc1391153631830c516e181a2cd3a1e56e6f767502ba9a02">948c9ea8…</a></td></tr>
+<tr><td data-label="STEP">Policy restored</td><td data-label="REAL RESULT">Trigger 1.20 · target 1.38 · cap left 56.80 · reserve 56.80</td><td data-label="EVIDENCE"><a target="_blank" rel="noopener noreferrer" href="https://stellar.expert/explorer/testnet/tx/b421ce546a84a436afa526bda7c4be64ebb7cc86989b17378bb666c978f3c238">b421ce54…</a></td></tr>
+<tr><td data-label="STEP">Owner exit proof</td><td data-label="REAL RESULT">Owner repaid 10 USDC from own funds, withdrew 10 XLM collateral · HF 2.07 · collateral 1,190 XLM · debt 216.80</td><td data-label="EVIDENCE"><a target="_blank" rel="noopener noreferrer" href="https://stellar.expert/explorer/testnet/tx/36be5f1b6e27990b0c7e31991a069e7451969a1ae36965ec1336523cea7987dd">36be5f1b…</a> · <a target="_blank" rel="noopener noreferrer" href="https://stellar.expert/explorer/testnet/tx/b3c7bd5e248f807584bf760bbb78d92d9b2cb3b5cab00406cfa31c97d6e11c6a">b3c7bd5e…</a></td></tr>
 <tr><td data-label="STEP">Blend pool</td><td data-label="REAL RESULT">TestnetV2 pool used for the position</td><td data-label="EVIDENCE"><a target="_blank" rel="noopener noreferrer" href="https://stellar.expert/explorer/testnet/contract/CCEBVDYM32YNYCVNRXQKDFFPISJJCV557CDZEIRBEE4NCV4KHPQ44HGF">CCEBVDYM…HGF</a></td></tr>
-<tr><td data-label="STEP">Aegis Vault</td><td data-label="REAL RESULT">Soroban vault contract</td><td data-label="EVIDENCE"><a target="_blank" rel="noopener noreferrer" href="https://stellar.expert/explorer/testnet/contract/CAZML5M62KPNCDL752FST3Y33437GHLIYOXXZX4OCZH4FEHTLRQOWSLC">CAZML5M6…SLC</a></td></tr>
+<tr><td data-label="STEP">Aegis Vault</td><td data-label="REAL RESULT">Soroban vault contract</td><td data-label="EVIDENCE"><a target="_blank" rel="noopener noreferrer" href="https://stellar.expert/explorer/testnet/contract/CBAQ2PP7K6E2QGVANAL52JBBVR7ZLGERPCLOJRONH5EHVY7XUWBUSZVC">CBAQ2PP7…SZVC</a></td></tr>
 </table></div>
 <p>Full hashes, refusal tests and honest limits: <a target="_blank" rel="noopener noreferrer" href="https://github.com/societyhatematt/aegis/blob/main/TRANSACTIONS.md">TRANSACTIONS.md</a></p>
 </div></section>
@@ -334,4 +340,18 @@ if(!REDUCED&&matchMedia("(pointer:fine)").matches){
 var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}})},{threshold:.12,rootMargin:"0px 0px -6% 0px"});
 document.querySelectorAll(".rv").forEach(function(el){io.observe(el)});
 })();
-</script></body></html>
+</script><script>
+(function(){function fmt(n){return Number(n).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})}
+function load(){fetch("/api/live-vault").then(function(r){return r.json()}).then(function(d){
+ if(!d.live)throw new Error(d.error||"unavailable");
+ document.getElementById("live-hf").textContent="HF "+fmt(d.hf)+" · trigger "+fmt(d.triggerHf)+" · target "+fmt(d.targetHf);
+ document.getElementById("live-list").innerHTML=
+ "<li>Collateral <b>"+fmt(d.collateralXlm)+" XLM</b> · debt <b>"+fmt(d.debtUsdc)+" BlendUSDC</b></li>"+
+ "<li>Reserve <b>"+fmt(d.reserveUsdc)+" USDC</b> · cap left <b>"+fmt(d.capLeftUsdc)+" USDC</b> · spent "+fmt(d.spentUsdc)+"</li>"+
+ "<li>Rescues executed <b>"+d.rescues+"</b> · cooldown "+d.cooldownSecs+"s · vault <a target=\"_blank\" rel=\"noopener noreferrer\" href=\"https://stellar.expert/explorer/testnet/contract/"+d.vault+"\">"+d.vault.slice(0,8)+"…"+d.vault.slice(-4)+"</a></li>";
+ document.getElementById("live-note").textContent="Fetched "+new Date(d.fetchedAt).toLocaleTimeString()+" via Soroban RPC simulation. Refreshes every 30 seconds.";
+}).catch(function(){document.getElementById("live-hf").textContent="Live read unavailable";
+ document.getElementById("live-list").innerHTML="<li>RPC read failed just now; executed proof table below still stands. Retrying in 30 seconds.</li>";});}
+load();setInterval(load,30000);})();
+</script>
+</body></html>

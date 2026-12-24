@@ -12,8 +12,8 @@ liquidation — and it cannot borrow, withdraw, or spend past your cap.
 
 **Judging map**
 - Working product (30): live dashboard crash demo + real Blend testnet
-  position opened, reserve funded, keeper rescue executed (43.2 USDC,
-  HF 1.68 → 2.00), healthy rescue refused onchain. Tx hashes in TRANSACTIONS.md.
+  position opened, reserve funded, rescue executed by a separate keeper account (43.2 USDC,
+  HF 1.68 → 2.00), healthy rescue refused onchain, owner repay/withdraw exit proven. Tx hashes in TRANSACTIONS.md.
 - Innovation (25): borrower-side rescue is white space — liquidator bots
   profit from auctions; Blend auth rules make naive keeper repay impossible,
   so the vault-owns-position + capped reserve + allowance design is the unlock.
