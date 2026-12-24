@@ -161,7 +161,7 @@ tr:hover td{background:rgba(91,75,255,.05)}
 <div class="hero">
 <div class="kicker">STELLAR · BLEND · LIQUIDATION RESCUE</div>
 <h1>Before liquidation<br>at 1.00, <em>Aegis fires.</em></h1>
-<p class="sub">Automatic liquidation rescue for Blend borrowers on Stellar. Pre-fund a capped reserve; when health factor crosses your trigger, Aegis repays toward your target — and it <b>cannot borrow, withdraw, or spend past your cap</b>.</p>
+<p class="sub">Automatic liquidation rescue for Blend borrowers on Stellar. Pre-fund a capped reserve; when health factor crosses your trigger, Aegis repays toward your target. <b>The keeper cannot borrow or withdraw funds.</b> All rescue spending is enforced by the vault’s configured cap and available reserve. The owner keeps an owner-only exit path.</p>
 <div class="cta"><a class="dark" href="#demo">Test the demo ↓</a><a class="light" href="#proof">See real testnet proof</a></div>
 
 <div class="frame" id="demo"><section class="console" aria-label="Interactive simulation, not a live position">
@@ -218,16 +218,16 @@ tr:hover td{background:rgba(91,75,255,.05)}
 <li>Rescue repays <b>50.87 USDC</b> to reach target HF <b>1.38</b>; reserve/cap left 49.13</li></ul></div>
 <div><span class="tag" style="color:var(--violet)">REAL TESTNET BELOW</span><h3>Executed numbers, onchain</h3>
 <ul><li>Same position shape: 1,200 XLM · 270 BlendUSDC debt · 100 USDC reserve/cap</li>
-<li>Real oracle price put HF at <b>1.68</b>, so healthy rescue at trigger 1.20 refused</li>
+<li>Soroban RPC simulation rejected <code>rescue()</code> with <code>Healthy</code> at a health factor of <b>1.68</b>. No transaction was submitted and no funds moved.</li>
 <li>Shared oracle cannot crash on cue, so borrower temporarily set trigger 1.75 / target 2.00</li>
-<li>Separate keeper account (not the owner) repaid <b>43.20 USDC</b>: HF <b>1.68 → 2.00</b>; reserve/cap left 56.80, policy restored to 1.20 / 1.38, then owner exit proof: repaid 10 more and withdrew 10 XLM, HF 2.07</li></ul></div>
+<li>Separate keeper account (not the owner) repaid <b>43.20 USDC</b>: HF <b>1.68 → 2.00</b>; reserve/cap left 56.80, policy restored to 1.20 / 1.38, then owner exit proof (owner-only exit path exists): repaid 10 more and withdrew 10 XLM, HF 2.07</li></ul></div>
 </div>
-<p class="note" style="color:var(--mut)">Why amounts differ: different starting HF and different target. Simulation proves the liquidation-edge path; testnet rows prove the vault and keeper actually execute and refuse.</p>
+<p class="note" style="color:var(--mut)">Why amounts differ: different starting HF and different target. Simulation proves the liquidation-edge path; testnet rows prove the vault and keeper actually execute; the healthy case is the RPC simulation rejection above.</p>
 <div class="tablewrap" tabindex="0" aria-label="Real testnet proof table"><table>
 <tr><th>Step</th><th>Real result</th><th>Evidence</th></tr>
 <tr><td data-label="STEP">Open position</td><td data-label="REAL RESULT">1,200 XLM collateral · 270 BlendUSDC debt · HF 1.68</td><td data-label="EVIDENCE"><a target="_blank" rel="noopener noreferrer" href="https://stellar.expert/explorer/testnet/tx/d993b96392ed5fe963f157c289beacdff5463f0c11b579c7adeb3a3b11e61a87">d993b963…</a></td></tr>
 <tr><td data-label="STEP">Fund reserve</td><td data-label="REAL RESULT">100 USDC · cap 100 USDC</td><td data-label="EVIDENCE"><a target="_blank" rel="noopener noreferrer" href="https://stellar.expert/explorer/testnet/tx/5e5e995fbd771aa8e9c7c1f4ef5e92a5cced6825d0aa497fc7d87c8d66585fca">5e5e995f…</a></td></tr>
-<tr><td data-label="STEP">Healthy rescue attempt</td><td data-label="REAL RESULT">Refused: HF 1.68 &gt; default trigger 1.20</td><td data-label="EVIDENCE">Simulation error in TRANSACTIONS.md</td></tr>
+<tr><td data-label="STEP">Healthy rescue attempt</td><td data-label="REAL RESULT">Soroban RPC simulation rejected rescue() with Healthy at a health factor of 1.68. No transaction was submitted and no funds moved.</td><td data-label="EVIDENCE">RPC simulation in TRANSACTIONS.md</td></tr>
 <tr><td data-label="STEP">Keeper rescue</td><td data-label="REAL RESULT">Separate keeper account GDXPSINJ… (not owner) · temporary trigger 1.75 / target 2.00 · repaid 43.20 USDC · HF 1.68 → 2.00</td><td data-label="EVIDENCE"><a target="_blank" rel="noopener noreferrer" href="https://stellar.expert/explorer/testnet/tx/948c9ea81d9e9c0ddc1391153631830c516e181a2cd3a1e56e6f767502ba9a02">948c9ea8…</a></td></tr>
 <tr><td data-label="STEP">Policy restored</td><td data-label="REAL RESULT">Trigger 1.20 · target 1.38 · cap left 56.80 · reserve 56.80</td><td data-label="EVIDENCE"><a target="_blank" rel="noopener noreferrer" href="https://stellar.expert/explorer/testnet/tx/b421ce546a84a436afa526bda7c4be64ebb7cc86989b17378bb666c978f3c238">b421ce54…</a></td></tr>
 <tr><td data-label="STEP">Owner exit proof</td><td data-label="REAL RESULT">Owner repaid 10 USDC from own funds, withdrew 10 XLM collateral · HF 2.07 · collateral 1,190 XLM · debt 216.80</td><td data-label="EVIDENCE"><a target="_blank" rel="noopener noreferrer" href="https://stellar.expert/explorer/testnet/tx/36be5f1b6e27990b0c7e31991a069e7451969a1ae36965ec1336523cea7987dd">36be5f1b…</a> · <a target="_blank" rel="noopener noreferrer" href="https://stellar.expert/explorer/testnet/tx/b3c7bd5e248f807584bf760bbb78d92d9b2cb3b5cab00406cfa31c97d6e11c6a">b3c7bd5e…</a></td></tr>

@@ -25,8 +25,9 @@ Cream editorial finance, near-black serif, violet rescue accent, ribbon mark. Da
 
 Aegis saves your Blend position before liquidation. You pre-fund a capped
 rescue reserve in an Aegis Vault; when health factor crosses your line, a
-keeper triggers `rescue()` and the vault repays automatically — and it
-**cannot borrow, withdraw, or spend past your cap**.
+keeper triggers `rescue()` and the vault repays automatically. **The keeper cannot borrow or withdraw funds. All rescue spending is enforced by the vault’s configured cap and available reserve.**
+The owner keeps an owner-only exit path (`repay_debt` / `withdraw_collateral` /
+`close_position`).
 
 | | |
 |---|---|
@@ -43,7 +44,7 @@ Executed on Stellar testnet against the real Blend pool, 2026-12-24 (vault v2 wi
 |---|---|---|
 | Open position | 1,200 XLM collateral supplied, 270 BlendUSDC borrowed, HF **1.68** | [`d993b963…`](https://stellar.expert/explorer/testnet/tx/d993b96392ed5fe963f157c289beacdff5463f0c11b579c7adeb3a3b11e61a87) |
 | Fund reserve | 100 USDC capped reserve in vault | [`5e5e995f…`](https://stellar.expert/explorer/testnet/tx/5e5e995fbd771aa8e9c7c1f4ef5e92a5cced6825d0aa497fc7d87c8d66585fca) |
-| Healthy rescue attempt | **Refused onchain** (HF 1.68 > trigger 1.20) | simulation error, see TRANSACTIONS.md |
+| Healthy rescue attempt | Soroban RPC simulation rejected `rescue()` with `Healthy` at a health factor of 1.68. No transaction was submitted and no funds moved. | RPC simulation, see TRANSACTIONS.md |
 | Keeper rescue | Borrower set conservative line 1.75 → **separate keeper account** `GDXPSINJ…` (not the owner) ran `keeper/keeper.mjs`, vault repaid **43.2 USDC**, HF **1.68 → 2.00** | [`948c9ea8…`](https://stellar.expert/explorer/testnet/tx/948c9ea81d9e9c0ddc1391153631830c516e181a2cd3a1e56e6f767502ba9a02) |
 | Policy restored | trigger 1.20, target 1.38, cap 100, spent 43.2, reserve 56.8 |
 | Owner exit proof | owner `repay_debt` 10 USDC from own funds, then `withdraw_collateral` 10 XLM; HF **2.07**, collateral 1,190 XLM, debt 216.8 | [`36be5f1b…`](https://stellar.expert/explorer/testnet/tx/36be5f1b6e27990b0c7e31991a069e7451969a1ae36965ec1336523cea7987dd) · [`b3c7bd5e…`](https://stellar.expert/explorer/testnet/tx/b3c7bd5e248f807584bf760bbb78d92d9b2cb3b5cab00406cfa31c97d6e11c6a) | [`b421ce54…`](https://stellar.expert/explorer/testnet/tx/b421ce546a84a436afa526bda7c4be64ebb7cc86989b17378bb666c978f3c238) |
@@ -85,12 +86,17 @@ flowchart LR
    vault recomputes HF from Blend oracle prices and enforces trigger, cap,
    reserve and cooldown onchain before repaying via Blend `Repay`.
 
-### Aegis cannot…
+### Keeper limits, owner exit
 
-- borrow against your collateral (no keeper borrow path exists)
-- withdraw collateral or reserve (keeper has no withdrawal path; owner exit is `repay_debt` / `withdraw_collateral` / `close_position`, owner-only, and collateral withdrawal refuses if it would push HF to/below the trigger while debt remains)
-- spend past your cap, or past the reserve balance
-- rescue a healthy position, or twice inside the cooldown
+The keeper cannot borrow or withdraw funds. All rescue spending is enforced by the vault’s configured cap and available reserve.
+
+- The keeper cannot borrow against your collateral (no keeper borrow path exists).
+- The keeper cannot withdraw collateral or reserve (no keeper withdrawal path).
+- Rescue spending cannot pass your cap, or the reserve balance.
+- `rescue()` cannot rescue a healthy position, or run twice inside the cooldown.
+- The owner exit exists and is owner-only: `repay_debt` / `withdraw_collateral` /
+  `close_position`. Collateral withdrawal refuses if it would push HF to/below
+  the trigger while debt remains.
 
 ## Architecture
 

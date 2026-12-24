@@ -24,7 +24,7 @@ guards, and the rescue below was submitted by a **separate keeper account**
 | Deploy vault v2 (cap 100, trigger 1.20, target 1.38, cooldown 60s) | `dd0c508bee20a6e2a8874bee547833b429e063291949d3f4fd3da4ee75e26a02` |
 | Open position: supply 1,200 XLM, borrow 270 BlendUSDC, HF 1.68 | `d993b96392ed5fe963f157c289beacdff5463f0c11b579c7adeb3a3b11e61a87` |
 | Fund capped reserve: 100 USDC | `5e5e995fbd771aa8e9c7c1f4ef5e92a5cced6825d0aa497fc7d87c8d66585fca` |
-| Healthy rescue attempt at trigger 1.20 | refused onchain (`Healthy`), simulation only |
+| Healthy rescue attempt at trigger 1.20 | Soroban RPC simulation rejected `rescue()` with `Healthy` at a health factor of 1.68. No transaction was submitted and no funds moved. |
 | Set conservative borrower line: trigger 1.75, target 2.00 | `6cd7bddc39d89e2e7b27390b3403353562f959b6acf71c92f8a2469d13e50c5e` |
 | **Keeper rescue from separate keeper account: repaid 43.2 USDC, HF 1.68 → 2.00** | `948c9ea81d9e9c0ddc1391153631830c516e181a2cd3a1e56e6f767502ba9a02` |
 | Restore default policy: trigger 1.20, target 1.38 | `b421ce546a84a436afa526bda7c4be64ebb7cc86989b17378bb666c978f3c238` |
@@ -68,8 +68,7 @@ XLM $0.42 / USDC $1.00 (7 decimals), pool survived the Dec 16 testnet reset.
 
 ## Refusals and failures (kept honest)
 
-- **Healthy rescue refused:** at HF 1.68 with trigger 1.20, `rescue()`
-  simulation failed onchain (`Healthy`) before any funds moved.
+- **Healthy rescue demonstration:** Soroban RPC simulation rejected `rescue()` with `Healthy` at a health factor of 1.68. No transaction was submitted and no funds moved.
 - **First vault version failed** `open()` with Soroban "contract re-entry
   not allowed": Blend `submit()` pulling tokens from the vault needs vault
   auth nested inside the pool call. Fixed with `approve` +
