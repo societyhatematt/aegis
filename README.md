@@ -6,7 +6,7 @@
 
 **Automatic liquidation rescue for Blend borrowers on Stellar.**
 
-Live: https://aegis-production-1ca989a9.up.railway.app
+Live: https://aegis-blend.vercel.app
 
 ![Aegis dashboard: crash simulation console and live vault state](docs/screenshot.png)
 
@@ -31,7 +31,7 @@ The owner keeps an owner-only exit path (`repay_debt` / `withdraw_collateral` /
 
 | | |
 |---|---|
-| Live demo | https://aegis-production-1ca989a9.up.railway.app |
+| Live demo | https://aegis-blend.vercel.app |
 | Vault (Stellar testnet) | [`CBAQ2PP7K6E2QGVANAL52JBBVR7ZLGERPCLOJRONH5EHVY7XUWBUSZVC`](https://stellar.expert/explorer/testnet/contract/CBAQ2PP7K6E2QGVANAL52JBBVR7ZLGERPCLOJRONH5EHVY7XUWBUSZVC) |
 | Blend pool | [`CCEBVDYM32YNYCVNRXQKDFFPISJJCV557CDZEIRBEE4NCV4KHPQ44HGF`](https://stellar.expert/explorer/testnet/contract/CCEBVDYM32YNYCVNRXQKDFFPISJJCV557CDZEIRBEE4NCV4KHPQ44HGF) (TestnetV2, status 0, verified live 2026-12-23) |
 | Rescue proof | [TRANSACTIONS.md](TRANSACTIONS.md) |
